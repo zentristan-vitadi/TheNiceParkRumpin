@@ -1,212 +1,348 @@
-# Website Design Prompt
+# Design Guide: The Nice Park Rumpin Ticketing
 
-Design a modern, clean, and minimalist website for an agricultural business focused on sustainable farming, agricultural innovation, and helping farmers improve productivity.
+Panduan visual untuk seluruh tampilan web app (landing page, halaman pelanggan, dan halaman admin). Semua halaman wajib mengikuti dokumen ini supaya tampilannya konsisten.
 
-Use the attached reference image as the main visual inspiration. Recreate its overall design language, layout structure, spacing, and visual aesthetic, while adapting the colors and typography to the brand identity below.
+Referensi visual: screenshot landing page (`127_0_0_1_8000_.png`). Pakai screenshot itu **hanya untuk tata letak dan nuansa**. Teks Inggris, bagian "Agropark", testimoni petani, dan video company story di screenshot adalah sisa template dan tidak dipakai.
 
-## 1. Overall Design Direction
+---
 
-Create a website that feels:
-- Modern, professional, and trustworthy.
-- Minimalist, clean, and easy to navigate.
-- Fresh, natural, and inspired by agriculture.
-- Premium without feeling overly corporate.
-- Visually engaging through high-quality agricultural photography.
-- Spacious, with a strong balance between images and text.
+## 1. Prinsip
 
-Use a clean layout with generous whitespace, rounded corners, subtle shadows, and simple visual elements. Avoid unnecessary decorations, excessive gradients, heavy borders, or crowded layouts.
+1. **Minimalis dan sederhana.** Satu hal utama per section. Kalau sebuah elemen tidak membantu pengunjung memahami atau membeli tiket, hapus.
+2. **Tenang.** Banyak ruang kosong, warna sedikit, tanpa efek berlebihan. Foto park adalah elemen yang paling menonjol, bukan dekorasi UI.
+3. **Jelas sebelum cantik.** Harga, tanggal, status, dan tombol aksi harus terbaca dalam sekali lihat.
+4. **Konsisten.** Satu jenis tombol, satu gaya kartu, satu gaya form di seluruh aplikasi.
+5. **Semua teks UI berbahasa Indonesia.** Tidak ada sisa teks Inggris seperti "Explore Our Solutions" atau "Sign in".
 
-The design should feel similar to a premium agricultural technology or sustainable farming brand.
+---
 
-## 2. Color Palette
+## 2. Warna
 
-Use the following brand colors consistently throughout the website:
+### Palet utama
 
-- **Primary — #1E6B3B:** Main brand color. Use for primary buttons, important headings, navigation accents, and key UI elements.
-- **Secondary — #68B647:** Supporting green. Use for highlights, hover states, icons, secondary buttons, and decorative accents.
-- **Tertiary — #E8F3EC:** Soft background color. Use for section backgrounds, cards, subtle highlights, and content containers.
-- **Accent — #F7C61E:** Use sparingly for important calls to action, small highlights, badges, and visual emphasis.
+| Token | Hex | Penggunaan |
+|---|---|---|
+| `primary` | `#1E6B3B` | Tombol utama, link aktif, judul penting, footer, sidebar admin |
+| `secondary` | `#68B647` | Ikon, garis penanda, indikator (sukses, centang). Bukan untuk teks |
+| `tertiary` | `#E8F3EC` | Latar section selang-seling, header tabel, badge lembut, hover baris |
+| `accent` | `#F7C61E` | **Satu** tombol aksi utama per layar (misalnya "Pesan Tiket"), highlight kecil |
 
-Supporting neutral colors:
-- White (#FFFFFF) for the main background.
-- Off-white (#FAFBF9) for subtle background variations.
-- Dark charcoal (#1C211D) for primary text.
-- Muted gray (#737A74) for descriptions and secondary text.
+### Turunan dan netral (tambahan seperlunya)
 
-Maintain a balanced color hierarchy. Green should be the dominant brand identity, while yellow should only be used as a small accent.
+| Token | Hex | Penggunaan |
+|---|---|---|
+| `primary-dark` | `#154D2A` | Hover tombol primary, footer |
+| `accent-dark` | `#E0B010` | Hover tombol accent |
+| `ink` | `#1B2A21` | Teks utama |
+| `muted` | `#5C6B61` | Teks pendukung, label, placeholder |
+| `border` | `#D9E3DC` | Garis kartu, input, pemisah |
+| `surface` | `#FFFFFF` | Latar halaman dan kartu |
+| `danger` | `#B3261E` | Error, tombol hapus, status ditolak |
 
-## 3. Typography
+### Aturan pemakaian
 
-Use two modern sans-serif typefaces:
+- **Perbandingan proporsi:** putih/netral sekitar 80%, hijau (`primary`, `tertiary`) sekitar 15%, kuning `accent` maksimal 5%.
+- **Teks di atas `primary`** selalu putih. **Teks di atas `accent` dan `secondary`** selalu `ink` (gelap).
+- **`secondary` dan `accent` tidak dipakai sebagai warna teks di latar putih** karena kontrasnya terlalu rendah.
+- Kuning hanya untuk satu tombol utama per layar. Kalau ada dua tombol kuning di layar yang sama, salah satunya salah.
+- Tidak ada warna di luar daftar ini. Jangan menambah biru, ungu, atau oranye.
 
-- **Montserrat:** Use for main headings, section titles, hero headlines, and important statements. Use medium to bold font weights.
-- **Poppins:** Use for body paragraphs, navigation links, buttons, descriptions, labels, and smaller UI elements.
+### Warna status pesanan (satu sumber, dipakai di semua halaman)
 
-Typography should be clean, readable, and well-spaced. Use large and confident hero typography, clear heading hierarchy, and comfortable line heights for body text.
+| Status | Latar | Teks |
+|---|---|---|
+| Menunggu persetujuan | `#FFF6D6` | `#7A5C00` |
+| Menunggu pembayaran | `#FFF6D6` | `#7A5C00` |
+| Disetujui / Lunas | `tertiary` | `primary` |
+| Ditolak / Dibatalkan | `#FBE9E7` | `danger` |
+| Kedaluwarsa / Sudah digunakan | `#EEF1EF` | `muted` |
 
-Avoid overly decorative fonts or excessive font-weight variations.
+---
 
-## 4. Navigation Bar
+## 3. Tipografi
 
-Create a modern, pill-shaped navigation bar positioned near the top of the page.
+| Peran | Font | Bobot |
+|---|---|---|
+| Judul (h1 sampai h4), angka harga | **Montserrat** | 600, 700 |
+| Isi, tombol, form, tabel, navigasi | **Poppins** | 400, 500 |
 
-Design characteristics:
-- Rounded capsule or pill-shaped container.
-- Clean and minimal layout.
-- Brand logo and name aligned to the left.
-- Navigation links centered or neatly arranged.
-- Primary contact button aligned to the right.
-- Subtle background contrast against the hero section.
-- Smooth hover transitions.
+Muat dari Google Fonts, hanya bobot yang dipakai:
 
-Keep the navigation compact and elegant. On mobile, transform it into a clean mobile navigation menu.
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+```
 
-## 5. Hero Section
+### Skala ukuran
 
-Create a visually impactful hero section with a large, full-width agricultural photograph.
+| Elemen | Desktop | Mobile | Catatan |
+|---|---|---|---|
+| Hero h1 | 48px / 1.15 | 32px | Montserrat 700 |
+| Judul section (h2) | 32px / 1.2 | 26px | Montserrat 700 |
+| Subjudul (h3) | 20px / 1.3 | 18px | Montserrat 600 |
+| Isi | 16px / 1.7 | 16px | Poppins 400 |
+| Teks kecil, label | 14px / 1.5 | 14px | Poppins 400, warna `muted` |
+| Tombol | 15px | 15px | Poppins 500 |
 
-Visual direction:
-- Use high-quality aerial photography of lush green farmland, crop fields, or agricultural landscapes.
-- Make the image fill most of the hero container.
-- Use generously rounded corners.
-- Add a subtle dark overlay if needed to improve text readability.
-- Position the main headline prominently in the center of the image.
-- Use large, bold white Montserrat typography.
-- Add a short supporting description beneath the headline.
-- Include a bright and noticeable call-to-action button.
+### Aturan teks
 
-The hero should communicate sustainability, innovation, and agricultural growth immediately.
+- Panjang baris paragraf maksimal sekitar 70 karakter (`max-width: 65ch`).
+- Teks rata kiri. Rata tengah hanya untuk judul hero dan judul section singkat.
+- Gunakan **sentence case** ("Pilih tiket", bukan "PILIH TIKET" atau "Pilih Tiket Anda Sekarang").
+- Tidak memakai huruf kapital semua untuk label.
+- Tidak memberi warna atau penekanan pada satu kata di dalam judul.
+- Tidak ada label kecil di atas judul section (eyebrow), kecuali benar-benar membawa informasi.
+- Tidak ada penomoran dekoratif ("01", "02") kecuali isinya memang urutan langkah.
 
-The main headline should be short, bold, and memorable.
+---
 
-## 6. Trust and Statistics Section
+## 4. Layout dan jarak
 
-Create a section introducing the company's credibility and achievements.
+- **Lebar konten:** maksimal 1120px, rata tengah, padding samping 24px (mobile 16px).
+- **Satuan jarak:** kelipatan 4px, dengan 8, 16, 24, 32, 48, 64, 96 sebagai langkah utama.
+- **Jarak antar section:** 96px desktop, 64px mobile. Jarak yang lapang adalah ciri utama desain ini.
+- **Latar section selang-seling:** putih, lalu `tertiary` sangat lembut atau `#F7FAF8`, lalu putih. Tidak perlu garis pemisah antar section.
+- **Grid:** 12 kolom desktop, 1 kolom mobile. Kartu 3 kolom di desktop, 2 di tablet, 1 di mobile.
+- **Breakpoint:** 640px, 768px, 1024px, 1280px.
 
-Use a clean white background with:
-- A prominent section heading.
-- A short supporting description.
-- Four statistics displayed in individual cards.
-- Large numerical values.
-- Small descriptive labels.
-- Simple minimalist icons.
+### Radius dan bayangan
 
-Use soft tertiary-green backgrounds or subtle neutral surfaces for the cards.
+| Elemen | Radius |
+|---|---|
+| Tombol, input, badge | 8px |
+| Kartu | 12px |
+| Foto besar (hero, section gambar) | 16px |
 
-Cards should have rounded corners, generous internal spacing, and very subtle shadows.
+- Radius **jangan** dibuat penuh (pill, `9999px`) untuk tombol, badge, atau input. Satu-satunya pengecualian adalah avatar atau titik indikator bulat.
+- **Bayangan:** hampir tidak ada. Kartu cukup memakai garis `1px solid border`. Bayangan hanya untuk dropdown dan modal (`0 8px 24px rgba(0,0,0,0.08)`).
 
-## 7. Services Section
+---
 
-Create a clean services section that showcases the company's main agricultural solutions.
+## 5. Komponen
 
-Use a card-based layout with:
-- Simple icons or relevant agricultural imagery.
-- Clear service titles.
-- Short descriptions.
-- Minimal visual decoration.
-- Subtle hover effects.
+### Tombol
 
-Make the section easy to scan and visually consistent with the rest of the website.
+| Varian | Tampilan | Dipakai untuk |
+|---|---|---|
+| Utama | Latar `accent`, teks `ink` | Satu aksi utama per layar (Pesan tiket, Bayar sekarang) |
+| Primer | Latar `primary`, teks putih | Aksi penting lainnya (Simpan, Kirim pengajuan) |
+| Sekunder | Latar putih, border `primary`, teks `primary` | Aksi pendukung (Lihat detail, Batal) |
+| Bahaya | Latar `danger`, teks putih | Hapus, tolak |
 
-## 8. Agricultural Methods Section
+- Tinggi 44px, padding horizontal 20px, radius 8px.
+- Hover: ganti ke warna `-dark`. Tidak ada animasi gerak atau skala.
+- Teks tombol berupa kata kerja yang jelas ("Simpan perubahan", "Bayar sekarang"), tanpa panah (`→`) dan tanpa kata "Submit".
+- Fokus keyboard: `outline: 2px solid primary; outline-offset: 2px`.
 
-Create an informative section explaining the company's agricultural methods and processes.
+### Kartu
 
-Use a two-column layout:
-- One side features a large, rounded agricultural photograph, such as a tractor working in a green field.
-- The other side contains a section heading, short introduction, and an accordion-style list of processes.
+- Latar putih, `border: 1px solid border`, radius 12px, padding 24px.
+- Tanpa bayangan dan tanpa gradien. Hover cukup mengubah warna border ke `primary`.
+- Kartu tiket menampilkan: nama, harga (Montserrat 700, 24px), 3 poin singkat, satu tombol.
+- Kartu paket sekolah memakai struktur yang sama dengan kartu tiket. Pembedanya hanya teks harga ("per peserta") dan tombolnya ("Ajukan paket").
 
-The accordion should feature numbered items, clean typography, and subtle dividers.
+### Navbar
 
-Each item should expand to reveal a short explanation. Keep the interaction smooth and intuitive.
+- Latar putih, tinggi 72px, garis bawah `1px border`. Tidak mengambang dan tidak transparan.
+- Kiri: logo dan nama. Tengah: tautan (Beranda, Tentang, Wahana, Tiket, Info). Kanan: Masuk (tombol sekunder) dan Daftar (tombol primer).
+- Setelah login: nama pengguna dengan menu (Pesanan saya, Pengajuan saya, Keluar).
+- Mobile: tautan masuk ke menu hamburger.
 
-## 9. Benefits Section
+### Form
 
-Create a visually distinct section explaining the benefits of working with the company.
+- Label di atas input, 14px, Poppins 500. Input tinggi 44px, border `border`, radius 8px.
+- Fokus: border `primary` dan outline 2px `tertiary`.
+- **Pesan error tampil di bawah field terkait**, berwarna `danger`, berisi penjelasan yang spesifik ("Tanggal kunjungan minimal 3 hari dari hari ini"). Tidak boleh hanya "Input tidak valid".
+- Stepper jumlah tiket: tombol kotak 40px (`-` dan `+`), angka di tengah, radius 8px.
+- Area upload file: kotak dengan border putus-putus `border`, teks petunjuk format dan ukuran maksimal.
 
-Use a soft tertiary-green or warm off-white background.
+### Badge status
 
-Display four benefits in a balanced horizontal layout:
-- Advanced Tools and Technology.
-- Personalized Support and Expertise.
-- Sustainable Farming Practices.
-- Networking and Community Support.
+- Label teks kecil 13px, padding 4px 10px, radius 6px (bukan pill), warna sesuai tabel status di atas.
+- Dibuat sebagai satu komponen atau accessor di model, dipakai di riwayat pelanggan, detail pesanan, dan tabel admin.
 
-Use simple black or dark-green line icons with short uppercase labels.
+### Tabel (admin dan riwayat)
 
-Keep the design minimal, evenly spaced, and easy to understand.
+- Header latar `tertiary`, teks `primary`, 14px, Poppins 500.
+- Baris dipisah garis `border`. Hover baris `#F7FAF8`.
+- Kolom angka rata kanan, format `Rp 50.000`. Tabel yang lebar boleh di-scroll horizontal di mobile.
+- Pagination sederhana di bawah tabel, 10 sampai 15 baris per halaman.
 
-## 10. Success Stories / Testimonials
+### Notifikasi (SweetAlert2)
 
-Create a section highlighting customer experiences and farming success stories.
+- Dipakai untuk: konfirmasi hapus, pesan sukses, dan pesan gagal yang bersifat global.
+- Warna tombol konfirmasi `primary`, tombol batal sekunder, tombol hapus `danger`. Radius mengikuti 8px.
+- Error validasi form **tidak** memakai SweetAlert, melainkan pesan inline di bawah field.
+- Judul dan isi singkat, satu kalimat. Contoh: "Pengajuan terkirim. Admin akan meninjau dalam 1 sampai 2 hari kerja."
 
-Use a clean editorial-style layout with:
-- A clear section heading and short description.
-- Small testimonial cards arranged in a horizontal layout.
-- Farmer profile photographs.
-- Customer names and roles.
-- Short testimonial excerpts.
-- Subtle carousel indicators if a slider is used.
+### Ikon
 
-Keep the cards minimal, with photographs and text balanced carefully.
+- Satu set saja: **Lucide** atau **Bootstrap Icons**, gaya garis, ukuran 20px, warna `primary` atau `muted`.
+- Tidak memakai emoji sebagai ikon.
 
-## 11. Video / About Section
+---
 
-Include a large video or company introduction section featuring:
-- A wide, rounded image of the agricultural team or people working together.
-- A centered play button.
-- A clean and uncluttered presentation.
+## 6. Tata letak per halaman
 
-Use authentic photography that communicates teamwork, expertise, and a human-centered approach to agriculture.
+### Landing page (urutan section)
 
-## 12. UI Components and Interactions
+1. **Navbar**
+2. **Hero:** foto park (radius 16px) dengan overlay hitam solid transparan 35 sampai 45% supaya teks putih terbaca. Judul, satu kalimat penjelas, tombol utama "Pesan tiket" (kuning) dan tombol sekunder "Paket sekolah".
+3. **Tentang park:** foto di kiri, teks di kanan. Satu judul, satu paragraf pendek.
+4. **Pilih tiket:** dua kartu sejajar (Tiket umum, Paket sekolah). Harga tiket diambil dari database.
+5. **Wahana:** baris foto dan teks bergantian atau grid kartu foto. Nama wahana dan satu kalimat.
+6. **Info kunjungan:** tiga kartu (Jam buka, Lokasi, Ketentuan) di latar `tertiary` lembut.
+7. **FAQ** (opsional): accordion sederhana.
+8. **Footer:** latar `primary-dark`, teks putih. Kontak, alamat, jam buka, tautan.
 
-Use consistent design patterns throughout the website:
-- Rounded buttons and cards.
-- Smooth hover transitions.
-- Subtle shadows.
-- Minimal line icons.
-- Clean accordion interactions.
-- Responsive navigation.
-- Smooth scrolling between sections.
-- Clear button hierarchy.
-- Consistent spacing and alignment.
+Bagian yang dihapus dari referensi: testimoni, "Where Agricultural Science Meets Nature's Bounty", video company story, dan CTA "Ready to Cultivate".
 
-Buttons should use the brand's primary green or accent yellow appropriately. Use subtle hover effects rather than excessive animations.
+### Halaman pesan tiket
 
-## 13. Layout and Responsiveness
+- Dua kolom di desktop: kiri form (tanggal, stepper jumlah per jenis tiket, stepper fast lane), kanan kartu ringkasan harga yang tetap terlihat saat scroll (sticky).
+- Total di ringkasan berlabel "Estimasi". Total final dari server ditampilkan di halaman checkout.
 
-Build the page as a single, vertically scrolling landing page with clearly separated sections.
+### Halaman pengajuan sekolah
 
-Use a spacious desktop layout with a centered content container and consistent horizontal margins.
+- Satu kolom, lebar maksimal 720px, dibagi tiga kelompok: Data sekolah, Surat pengajuan, Daftar peserta. Tiap kelompok dipisah jarak 32px dan judul kecil.
+- Tombol "Unduh template" berada tepat di atas area upload peserta.
+- Pratinjau peserta berupa tabel, dengan baris bermasalah diberi latar `#FBE9E7` dan keterangan alasan.
 
-For desktop:
-- Use large hero imagery.
-- Use two-column layouts where appropriate.
-- Display statistics and benefits in horizontal card arrangements.
-- Maintain consistent section spacing.
+### Riwayat dan detail pesanan
 
-For tablet and mobile:
-- Stack multi-column sections vertically.
-- Make cards adapt to the available screen width.
-- Keep typography readable.
-- Ensure buttons are easy to tap.
-- Prevent horizontal overflow.
-- Maintain comfortable spacing and image proportions.
+- Daftar berupa tabel atau kartu satu kolom: kode booking, tanggal kunjungan, total, badge status, tombol "Lihat detail".
+- Halaman detail menampilkan rincian item, add-on, diskon, total, dan status pembayaran. Tombol "Bayar sekarang" muncul hanya saat status menunggu pembayaran.
 
-## 14. Final Visual Direction
+### E-ticket
 
-The final website should look polished, elegant, and professional.
+- Kartu putih dengan border, lebar sekitar 420px, rata tengah. Isi: nama park, kode booking, tanggal kunjungan, rincian tiket, dan QR code.
+- Satu warna tegas: header kartu `primary` dengan teks putih. Tidak ada ornamen.
 
-Prioritize:
-1. Strong agricultural photography.
-2. Clean typography and clear visual hierarchy.
-3. A consistent green-based brand identity.
-4. Generous whitespace.
-5. Rounded image containers and cards.
-6. Minimalist icons and UI elements.
-7. A visually balanced and responsive layout.
+### Admin
 
-The result should feel like a premium sustainable agriculture website: modern, fresh, trustworthy, nature-inspired, and easy to navigate.
+- Sidebar kiri lebar 240px, latar `primary`, tautan putih, item aktif memakai latar `primary-dark`.
+- Area konten latar `#F7FAF8`, kartu dan tabel putih.
+- Dashboard: empat kartu angka (pesanan hari ini, pendapatan, pengajuan menunggu, pembayaran pending). Angka memakai Montserrat 700 dan label kecil di bawahnya. Tanpa grafik berlebihan.
+- Halaman tinjau pengajuan: data sekolah di atas, tabel peserta di tengah, tombol "Setujui" (primer) dan "Tolak" (bahaya, dengan kolom alasan) di bawah.
 
-Use the reference image for design inspiration, but do not copy its original branding, text, or exact content. Adapt the visual direction to the specified brand colors and typography.
+---
+
+## 7. Foto dan gambar
+
+- Pakai foto asli park (wahana, area bermain, mini zoo). Tidak memakai ilustrasi AI, stok generik, atau gambar 3D.
+- Rasio konsisten: hero 16:9, kartu 4:3, foto section 4:5 atau 3:2.
+- Radius 16px untuk foto besar, 12px untuk foto di dalam kartu.
+- Selalu isi atribut `alt` yang menjelaskan isi gambar. Kompres gambar (maksimal sekitar 300 KB per foto) dan beri `loading="lazy"` kecuali hero.
+
+---
+
+## 8. Motion
+
+- Hampir tidak ada animasi. Hover cukup mengubah warna dalam 150ms.
+- Tidak ada efek fade-and-slide saat scroll, tidak ada kartu yang naik saat hover, tidak ada animasi pada setiap section.
+- Boleh ada gerak yang menjawab aksi pengguna: accordion FAQ terbuka, modal muncul, tombol bayar menampilkan status memuat.
+- Hormati `prefers-reduced-motion`.
+
+---
+
+## 9. Daftar larangan (agar tidak terlihat seperti template AI)
+
+- **Gradien.** Tidak ada gradien di tombol, kartu, latar, atau teks. Semua warna solid.
+- **Tombol bentuk pil.** Radius tombol, badge, dan input maksimal 8px.
+- **Bayangan lembut di setiap kartu.** Pakai garis tipis.
+- **Ikon dalam kotak berwarna di atas setiap kartu.** Ikon boleh ada, tanpa wadah dekoratif.
+- **Label kecil huruf kapital** di atas judul, dan penomoran dekoratif ("01").
+- **Panah `→` di akhir tombol dan tautan.**
+- **Satu kata di judul diberi warna atau cetak miring berbeda.**
+- **Teks tiruan** seperti "Lorem ipsum", angka statistik karangan, dan testimoni palsu.
+- **Hero berisi angka besar dengan tiga statistik** kalau datanya tidak nyata.
+- **Warna di luar palet** dan lebih dari dua font.
+- **Teks putih di atas foto tanpa overlay.** Pada referensi, judul hero kurang terbaca karena foto langit dan air terlalu terang, jadi overlay wajib.
+
+---
+
+## 10. Aksesibilitas dan responsif
+
+- Kontras teks minimal 4,5:1. Teks `ink` di latar putih dan teks putih di `primary` memenuhi syarat.
+- Setiap elemen interaktif punya status fokus yang terlihat.
+- Area sentuh minimal 44x44px.
+- Form: setiap input punya `<label>`, error dikaitkan lewat `aria-describedby`.
+- Uji tampilan di lebar 360px, 768px, dan 1280px sebelum menandai halaman selesai.
+
+---
+
+## 11. Implementasi di Laravel (Blade)
+
+### CSS variables (taruh di `resources/css/app.css` atau layout)
+
+```css
+:root {
+  --primary: #1E6B3B;
+  --primary-dark: #154D2A;
+  --secondary: #68B647;
+  --tertiary: #E8F3EC;
+  --accent: #F7C61E;
+  --accent-dark: #E0B010;
+  --ink: #1B2A21;
+  --muted: #5C6B61;
+  --border: #D9E3DC;
+  --surface: #FFFFFF;
+  --danger: #B3261E;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --font-heading: 'Montserrat', sans-serif;
+  --font-body: 'Poppins', sans-serif;
+}
+
+body { font-family: var(--font-body); color: var(--ink); background: var(--surface); }
+h1, h2, h3, h4 { font-family: var(--font-heading); }
+```
+
+### Kalau memakai Tailwind (`tailwind.config.js`)
+
+```js
+theme: {
+  extend: {
+    colors: {
+      primary: { DEFAULT: '#1E6B3B', dark: '#154D2A' },
+      secondary: '#68B647',
+      tertiary: '#E8F3EC',
+      accent: { DEFAULT: '#F7C61E', dark: '#E0B010' },
+      ink: '#1B2A21',
+      muted: '#5C6B61',
+      line: '#D9E3DC',
+      danger: '#B3261E',
+    },
+    fontFamily: {
+      heading: ['Montserrat', 'sans-serif'],
+      body: ['Poppins', 'sans-serif'],
+    },
+    borderRadius: { sm: '8px', md: '12px', lg: '16px' },
+  },
+},
+```
+
+### Aturan kode tampilan
+
+- Semua halaman pelanggan memakai `layouts/app.blade.php`, semua halaman admin memakai `layouts/admin.blade.php`. Navbar, footer, dan pemanggilan font hanya ditulis di layout.
+- Warna **tidak boleh ditulis langsung** (`#1E6B3B`) di Blade atau CSS halaman. Gunakan variabel atau kelas dari token di atas.
+- Pesan flash (sukses/gagal) ditampilkan lewat satu skrip SweetAlert di layout, bukan di tiap halaman.
+- Badge status dibuat sekali (accessor di model atau komponen Blade `<x-status-badge>`) dan dipakai di semua tempat.
+- Form create dan edit memakai satu `_form.blade.php`.
+
+---
+
+## 12. Checklist sebelum menandai halaman selesai
+
+- [ ] Hanya memakai warna dan font dari panduan ini
+- [ ] Tidak ada gradien, tombol pil, atau bayangan berlebihan
+- [ ] Hanya satu tombol kuning per layar
+- [ ] Semua teks UI berbahasa Indonesia dan memakai sentence case
+- [ ] Error validasi tampil inline dan spesifik
+- [ ] Tampilan rapi di lebar 360px dan 1280px
+- [ ] Gambar punya `alt` dan sudah dikompres
+- [ ] Fokus keyboard terlihat di semua elemen interaktif

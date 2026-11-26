@@ -335,7 +335,7 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
                 <div class="max-w-2xl">
                     <h2 class="font-heading font-bold text-2xl sm:text-3xl lg:text-4xl text-brand-dark tracking-tight">
-                        Comprehensive Services for Sustainable Farm Productivity
+                        Info Kunjungan
                     </h2>
                 </div>
             </div>
@@ -349,11 +349,12 @@
                             <!-- Drone / Tech Icon -->
                             <i class="fa-solid fa-clock" style="color: rgb(255, 255, 255);"></i>
                         </div>
-                        <h3 class="font-heading font-bold text-lg text-brand-dark group-hover:text-brand-primary transition-colors mb-3">
+                        <h3 class="font-heading font-bold text-xl text-brand-dark group-hover:text-brand-primary transition-colors mb-3">
                             Jam Buka
                         </h3>
-                        <p class="text-sm text-brand-muted leading-relaxed">
-                            Aerial drone diagnostics, IoT soil sensors, and micro-climate analytics for automated data-guided planting and resource allocation.
+                        <p class="text-base text-brand-muted leading-relaxed">
+                            ● Weekday : 09.00 s.d 17.45 <br>
+                            ● Weekend : 08.00 s.d 17.45
                         </p>
                     </div>
                     <div class="pt-6 mt-6 border-t border-gray-100 flex items-center text-xs font-semibold text-brand-primary group-hover:text-brand-secondary transition-colors">
@@ -370,11 +371,11 @@
                             Lokasi
                         </h3>
                         <p class="text-sm text-brand-muted leading-relaxed">
-                            Formulation of biological fertilizers, microbial inoculants, and biochar treatments to revive exhausted agricultural soils naturally.
+                            ● Jl. Raya Rumpin Leuwililiang, RT.003/RW.001, Rabak, Kec. Rumpin, Kabupaten Bogor, Jawa Barat 16350
                         </p>
                     </div>
                     <div class="pt-6 mt-6 border-t border-gray-100 flex items-center text-xs font-semibold text-brand-primary group-hover:text-brand-secondary transition-colors">
-                        
+
                     </div>
                 </div>
 
@@ -388,7 +389,9 @@
                             Ketentuan
                         </h3>
                         <p class="text-sm text-brand-muted leading-relaxed">
-                            Low-energy drip systems, precision moisture monitoring, and catchment reservoirs slashing water consumption up to 45%.
+                            ● Tiket berlaku hanya untuk tanggal kunjungan yang dipilih saat pemesanan. <br>
+                            ● E-ticket terbit setelah pembayaran terverifikasi. Tunjukkan QR code atau kode booking di pintu masuk. <br>
+                            ● Satu e-ticket hanya dapat digunakan satu kali.
                         </p>
                     </div>
                     <div class="pt-6 mt-6 border-t border-gray-100 flex items-center text-xs font-semibold text-brand-primary group-hover:text-brand-secondary transition-colors">
