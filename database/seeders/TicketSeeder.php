@@ -21,7 +21,7 @@ class TicketSeeder extends Seeder
             ],
             [
                 'name' => 'Tiket Anak',
-                'price' => 25000,
+                'price' => 20000,
                 'description' => 'Akses penuh ke taman, mini zoo, dan area playground khusus anak-anak (usia 2 - 12 tahun). Anak di bawah 2 tahun gratis.',
                 'is_active' => true,
             ],

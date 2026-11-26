@@ -87,6 +87,13 @@
                             <i class="fa-solid fa-receipt w-5 text-center {{ request()->routeIs('admin.orders.*') ? 'text-brand-primary' : 'text-brand-tertiary' }}"></i>
                             <span>Daftar Pesanan</span>
                         </a>
+
+                        <!-- Pengajuan Sekolah (Admin & Staff) -->
+                        <a href="{{ route('admin.school-requests.index') }}"
+                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.school-requests.*') ? 'bg-white text-brand-primary shadow-sm font-semibold' : 'text-white/90 hover:bg-brand-primary-dark/40 hover:text-white' }}">
+                            <i class="fa-solid fa-file-signature w-5 text-center {{ request()->routeIs('admin.school-requests.*') ? 'text-brand-primary' : 'text-brand-tertiary' }}"></i>
+                            <span>Pengajuan Sekolah</span>
+                        </a>
                     </div>
                 </div>
 
@@ -107,13 +114,6 @@
                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.facilities.*') ? 'bg-white text-brand-primary shadow-sm font-semibold' : 'text-white/90 hover:bg-brand-primary-dark/40 hover:text-white' }}">
                             <i class="fa-solid fa-tree w-5 text-center {{ request()->routeIs('admin.facilities.*') ? 'text-brand-primary' : 'text-brand-tertiary' }}"></i>
                             <span>Fasilitas Park</span>
-                        </a>
-
-                        <!-- Pengajuan Sekolah -->
-                        <a href="{{ route('admin.school-requests.index') }}"
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.school-requests.*') ? 'bg-white text-brand-primary shadow-sm font-semibold' : 'text-white/90 hover:bg-brand-primary-dark/40 hover:text-white' }}">
-                            <i class="fa-solid fa-file-signature w-5 text-center {{ request()->routeIs('admin.school-requests.*') ? 'text-brand-primary' : 'text-brand-tertiary' }}"></i>
-                            <span>Pengajuan Sekolah</span>
                         </a>
 
                         <!-- Kelola Staf -->

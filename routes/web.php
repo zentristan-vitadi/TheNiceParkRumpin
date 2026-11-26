@@ -1,7 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SchoolPackageController;
+use App\Http\Controllers\SchoolRequestController;
+use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -9,9 +15,15 @@ use Illuminate\Support\Facades\Route;
 | Halaman Publik
 |--------------------------------------------------------------------------
 */
-Route::get('/', function () {
-    return view('home.index');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
+Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+
+Route::get('/school-packages/{schoolPackage}', [SchoolPackageController::class, 'show'])->name('school-packages.show');
+
+// Webhook Notifikasi Pembayaran Midtrans (Exempt from CSRF)
+Route::post('/midtrans/notification', [MidtransWebhookController::class, 'handle'])->name('midtrans.notification');
 
 /*
 |--------------------------------------------------------------------------
@@ -23,6 +35,39 @@ Route::get('/dashboard', function () {
         ? redirect()->route('admin.dashboard')
         : redirect('/');
 })->middleware('auth')->name('dashboard');
+
+/*
+|--------------------------------------------------------------------------
+| Rute Pelanggan (Orders & School Requests)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
+    Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::get('/orders/{order}/checkout', [OrderController::class, 'checkout'])->name('orders.checkout');
+    Route::get('/orders/{order}/payment-finish', [OrderController::class, 'paymentFinish'])->name('orders.payment-finish');
+    Route::post('/orders/{order}/simulate-payment', [OrderController::class, 'simulatePayment'])->name('orders.simulate-payment');
+    Route::get('/orders/{order}/ticket', [OrderController::class, 'ticket'])->name('orders.ticket');
+    Route::get('/orders/{order}/ticket/print', [OrderController::class, 'ticketPrint'])->name('orders.ticket.print');
+
+    // Pengajuan Rombongan Sekolah Pelanggan
+    Route::get('/school-requests', [SchoolRequestController::class, 'index'])->name('school-requests.index');
+    Route::get('/school-requests/template', [SchoolRequestController::class, 'template'])->name('school-requests.template');
+    Route::post('/school-requests/preview', [SchoolRequestController::class, 'preview'])->name('school-requests.preview');
+    Route::get('/school-requests/create', [SchoolRequestController::class, 'create'])->name('school-requests.create');
+    Route::post('/school-requests', [SchoolRequestController::class, 'store'])->name('school-requests.store');
+    Route::get('/school-requests/{schoolRequest}', [SchoolRequestController::class, 'show'])->name('school-requests.show');
+    Route::get('/school-requests/{schoolRequest}/edit', [SchoolRequestController::class, 'edit'])->name('school-requests.edit');
+    Route::match(['put', 'patch'], '/school-requests/{schoolRequest}', [SchoolRequestController::class, 'update'])->name('school-requests.update');
+    Route::delete('/school-requests/{schoolRequest}', [SchoolRequestController::class, 'destroy'])->name('school-requests.destroy');
+});
+
+// Unduh Dokumen Surat Resmi (Hanya Pemilik atau Staf/Admin)
+Route::get('/school-requests/{schoolRequest}/letter', [SchoolRequestController::class, 'letter'])
+    ->middleware('auth')
+    ->name('school-requests.letter');
 
 /*
 |--------------------------------------------------------------------------
@@ -52,16 +97,17 @@ Route::middleware(['auth', 'role:admin,staff'])->prefix('admin')->name('admin.')
     Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::patch('orders/{order}/mark-used', [Admin\OrderController::class, 'markUsed'])->name('orders.mark-used');
 
+    // Tinjauan Pengajuan Rombongan Sekolah (Admin & Staff)
+    Route::get('school-requests', [Admin\SchoolRequestController::class, 'index'])->name('school-requests.index');
+    Route::get('school-requests/{schoolRequest}', [Admin\SchoolRequestController::class, 'show'])->name('school-requests.show');
+    Route::post('school-requests/{schoolRequest}/approve', [Admin\SchoolRequestController::class, 'approve'])->name('school-requests.approve');
+    Route::post('school-requests/{schoolRequest}/reject', [Admin\SchoolRequestController::class, 'reject'])->name('school-requests.reject');
+    Route::get('school-requests/{schoolRequest}/export-participants', [Admin\SchoolRequestController::class, 'exportParticipants'])->name('school-requests.export-participants');
+
     // Khusus Admin
     Route::middleware('role:admin')->group(function () {
         Route::resource('school-packages', Admin\SchoolPackageController::class);
         Route::resource('facilities', Admin\FacilityController::class);
-
-        // Pengajuan Sekolah
-        Route::get('school-requests', [Admin\SchoolRequestController::class, 'index'])->name('school-requests.index');
-        Route::get('school-requests/{schoolRequest}', [Admin\SchoolRequestController::class, 'show'])->name('school-requests.show');
-        Route::post('school-requests/{schoolRequest}/approve', [Admin\SchoolRequestController::class, 'approve'])->name('school-requests.approve');
-        Route::post('school-requests/{schoolRequest}/reject', [Admin\SchoolRequestController::class, 'reject'])->name('school-requests.reject');
 
         // Manajemen Akun Staf
         Route::resource('users', Admin\UserController::class);
