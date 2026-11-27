@@ -53,38 +53,37 @@
                     <a href="{{ url('/#about') }}" class="px-3 py-1.5 rounded-full hover:text-brand-primary hover:bg-brand-tertiary/60 transition-all">Tentang Park</a>
                     <a href="{{ route('tickets.index') }}" class="px-3 py-1.5 rounded-full hover:text-brand-primary hover:bg-brand-tertiary/60 transition-all">Pilihan Tiket</a>
                     <a href="{{ url('/#facilities') }}" class="px-3 py-1.5 rounded-full hover:text-brand-primary hover:bg-brand-tertiary/60 transition-all">Fasilitas</a>
-                    <a href="{{ url('/#services') }}" class="px-3 py-1.5 rounded-full hover:text-brand-primary hover:bg-brand-tertiary/60 transition-all">Info Kunjungan</a>
                 </div>
 
                 <!-- Right: Contact / Auth Button -->
                 <div class="hidden md:flex items-center gap-3">
                     @auth
-                        @if(auth()->user()->canAccessAdmin())
-                            <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-primary-dark px-3.5 py-1.5 rounded-full shadow-sm transition-colors">
-                                <i class="fa-solid fa-chart-pie"></i>
-                                <span>Panel Admin</span>
-                            </a>
-                        @else
-                            <a href="{{ route('orders.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:bg-brand-tertiary px-3 py-1.5 rounded-full transition-colors">
-                                <i class="fa-solid fa-receipt"></i>
-                                <span>Pesanan Saya</span>
-                            </a>
-                            <a href="{{ route('school-requests.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:bg-brand-tertiary px-3 py-1.5 rounded-full transition-colors">
-                                <i class="fa-solid fa-graduation-cap"></i>
-                                <span>Rombongan Sekolah</span>
-                            </a>
-                        @endif
-
-                        <form method="POST" action="{{ route('logout') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="text-xs text-brand-muted hover:text-brand-danger px-2 py-1.5 transition-colors" title="Keluar">
-                                Keluar
-                            </button>
-                        </form>
+                    @if(auth()->user()->canAccessAdmin())
+                    <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-primary-dark px-3.5 py-1.5 rounded-full shadow-sm transition-colors">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Panel Admin</span>
+                    </a>
                     @else
-                        <a href="{{ route('login') }}" class="text-sm font-medium text-brand-dark hover:text-brand-primary px-3 py-1.5 transition-colors">
-                            Masuk
-                        </a>
+                    <a href="{{ route('orders.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:bg-brand-tertiary px-3 py-1.5 rounded-full transition-colors">
+                        <i class="fa-solid fa-receipt"></i>
+                        <span>Pesanan Saya</span>
+                    </a>
+                    <a href="{{ route('school-requests.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:bg-brand-tertiary px-3 py-1.5 rounded-full transition-colors">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Rombongan</span>
+                    </a>
+                    @endif
+
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button type="submit" class="text-xs text-brand-muted hover:text-brand-danger px-2 py-1.5 transition-colors" title="Keluar">
+                            Keluar
+                        </button>
+                    </form>
+                    @else
+                    <a href="{{ route('login') }}" class="text-sm font-medium text-brand-dark hover:text-brand-primary px-3 py-1.5 transition-colors">
+                        Masuk
+                    </a>
                     @endauth
 
                     <a href="{{ route('tickets.index') }}"
@@ -127,19 +126,19 @@
                 <a @click="mobileMenuOpen = false" href="{{ url('/#services') }}" class="block px-4 py-2 text-sm font-medium text-brand-dark hover:bg-brand-tertiary hover:text-brand-primary rounded-2xl transition-colors">Info Kunjungan</a>
                 <div class="pt-3 border-t border-gray-100 flex flex-col gap-2">
                     @auth
-                        @if(auth()->user()->canAccessAdmin())
-                            <a @click="mobileMenuOpen = false" href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm font-medium text-brand-primary hover:bg-brand-tertiary rounded-2xl transition-colors">Panel Admin</a>
-                        @else
-                            <a @click="mobileMenuOpen = false" href="{{ route('orders.index') }}" class="block px-4 py-2 text-sm font-medium text-brand-primary hover:bg-brand-tertiary rounded-2xl transition-colors">Pesanan Saya</a>
-                            <a @click="mobileMenuOpen = false" href="{{ route('school-requests.index') }}" class="block px-4 py-2 text-sm font-medium text-brand-primary hover:bg-brand-tertiary rounded-2xl transition-colors">Rombongan Sekolah</a>
-                        @endif
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="w-full text-left px-4 py-2 text-sm text-brand-muted hover:text-red-600 rounded-2xl transition-colors">Keluar</button>
-                        </form>
+                    @if(auth()->user()->canAccessAdmin())
+                    <a @click="mobileMenuOpen = false" href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm font-medium text-brand-primary hover:bg-brand-tertiary rounded-2xl transition-colors">Panel Admin</a>
                     @else
-                        <a @click="mobileMenuOpen = false" href="{{ route('login') }}" class="block px-4 py-2 text-sm font-medium text-brand-dark hover:bg-brand-tertiary rounded-2xl transition-colors">Masuk</a>
-                        <a @click="mobileMenuOpen = false" href="{{ route('register') }}" class="block px-4 py-2 text-sm font-medium text-brand-dark hover:bg-brand-tertiary rounded-2xl transition-colors">Daftar</a>
+                    <a @click="mobileMenuOpen = false" href="{{ route('orders.index') }}" class="block px-4 py-2 text-sm font-medium text-brand-primary hover:bg-brand-tertiary rounded-2xl transition-colors">Pesanan Saya</a>
+                    <a @click="mobileMenuOpen = false" href="{{ route('school-requests.index') }}" class="block px-4 py-2 text-sm font-medium text-brand-primary hover:bg-brand-tertiary rounded-2xl transition-colors">Rombongan Sekolah</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="w-full text-left px-4 py-2 text-sm text-brand-muted hover:text-red-600 rounded-2xl transition-colors">Keluar</button>
+                    </form>
+                    @else
+                    <a @click="mobileMenuOpen = false" href="{{ route('login') }}" class="block px-4 py-2 text-sm font-medium text-brand-dark hover:bg-brand-tertiary rounded-2xl transition-colors">Masuk</a>
+                    <a @click="mobileMenuOpen = false" href="{{ route('register') }}" class="block px-4 py-2 text-sm font-medium text-brand-dark hover:bg-brand-tertiary rounded-2xl transition-colors">Daftar</a>
                     @endauth
                     <a @click="mobileMenuOpen = false" href="{{ route('tickets.index') }}" class="block w-full text-center px-4 py-2.5 text-sm font-semibold text-brand-ink bg-brand-accent rounded-full hover:bg-brand-accent-dark transition-colors">Pesan Tiket Sekarang</a>
                 </div>

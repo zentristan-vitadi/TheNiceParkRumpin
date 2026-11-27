@@ -154,33 +154,13 @@
 
                     @if($order->isPendingPayment() && Carbon\Carbon::now()->lessThanOrEqualTo($order->expires_at))
                         <div class="pt-2 space-y-3">
-                            <!-- Button Bayar Sekarang Midtrans Snap -->
+                            <!-- Button Bayar Sekarang - opens payment modal -->
                             <button type="button"
                                     id="pay-button"
                                     class="w-full inline-flex items-center justify-center py-3.5 px-5 rounded-xl font-heading font-bold text-sm text-brand-ink bg-brand-accent hover:bg-brand-accent-dark transition-all duration-200 shadow-sm active:scale-95 cursor-pointer">
                                 <i class="fa-solid fa-lock mr-2 text-xs"></i>
                                 Bayar Sekarang
                             </button>
-
-                            <!-- Sandbox Fast Payment Simulation Option -->
-                            @if(!config('midtrans.is_production') || ($snapData['is_mock'] ?? false))
-                                <div class="pt-3 border-t border-gray-100">
-                                    <div class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2 text-center">
-                                        Mode Sandbox / Pengujian
-                                    </div>
-                                    <form action="{{ route('orders.simulate-payment', $order) }}" method="POST">
-                                        @csrf
-                                        <button type="submit"
-                                                class="w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl text-xs font-bold text-brand-primary bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors">
-                                            <i class="fa-solid fa-bolt text-xs mr-1.5 text-amber-500"></i>
-                                            Simulasi Bayar Berhasil (Sandbox)
-                                        </button>
-                                    </form>
-                                    <p class="text-[10px] text-gray-400 text-center mt-1">
-                                        Memungkinkan pengujian instan tanpa membuka jendela perbankan nyata.
-                                    </p>
-                                </div>
-                            @endif
                         </div>
                     @elseif($order->isPaid())
                         <div class="pt-2">
@@ -209,74 +189,367 @@
         </div>
     </div>
 
-    <!-- Midtrans Snap JS Integration -->
+    <!-- Payment Modal (Midtrans Snap style with QRIS + Virtual Account) -->
     @if($order->isPendingPayment() && !empty($snapData['snap_token']))
+        @if(empty($snapData['is_mock']))
+        {{-- Real Midtrans: load Snap SDK and invoke snap.pay() --}}
         <script src="{{ $snapJs }}" data-client-key="{{ $clientKey }}"></script>
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                const payButton = document.getElementById('pay-button');
-                if (payButton) {
-                    payButton.onclick = function () {
-                        @if(!empty($snapData['is_mock']))
-                            // If running on local mock without live network key
-                            if (confirm('Anda berada di mode sandbox. Lanjutkan simulasi pembayaran otomatis?')) {
-                                const form = document.createElement('form');
-                                form.method = 'POST';
-                                form.action = '{{ route('orders.simulate-payment', $order) }}';
-                                const tokenInput = document.createElement('input');
-                                tokenInput.type = 'hidden';
-                                tokenInput.name = '_token';
-                                tokenInput.value = '{{ csrf_token() }}';
-                                form.appendChild(tokenInput);
-                                document.body.appendChild(form);
-                                form.submit();
-                            }
-                        @else
-                            if (typeof snap !== 'undefined') {
-                                snap.pay('{{ $snapData['snap_token'] }}', {
-                                    onSuccess: function (result) {
-                                        window.location.href = "{{ route('orders.payment-finish', $order) }}";
-                                    },
-                                    onPending: function (result) {
-                                        window.location.href = "{{ route('orders.payment-finish', $order) }}";
-                                    },
-                                    onError: function (result) {
-                                        alert('Pembayaran gagal atau dibatalkan.');
-                                        window.location.reload();
-                                    },
-                                    onClose: function () {
-                                        // User closed popup
-                                    }
-                                });
-                            } else {
-                                alert('Midtrans Snap SDK gagal dimuat. Silakan periksa koneksi internet atau gunakan simulasi sandbox.');
-                            }
-                        @endif
-                    };
-                }
-            });
+        @endif
 
-            function expiryCountdown(expiresAt) {
-                return {
-                    target: new Date(expiresAt).getTime(),
-                    timeLeft: '',
-                    init() {
-                        this.update();
-                        setInterval(() => this.update(), 1000);
-                    },
-                    update() {
-                        const now = new Date().getTime();
-                        const diff = this.target - now;
-                        if (diff <= 0) {
-                            this.timeLeft = 'Kedaluwarsa';
-                            return;
-                        }
-                        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                        const s = Math.floor((diff % (1000 * 60)) / 1000);
-                        this.timeLeft = `${m}m ${s < 10 ? '0' : ''}${s}d`;
-                    }
-                };
+        {{-- ===== PAYMENT MODAL ===== --}}
+        <div id="payment-modal"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden"
+             role="dialog" aria-modal="true" aria-label="Modal Pembayaran">
+
+            {{-- Backdrop --}}
+            <div id="modal-backdrop"
+                 class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                 onclick="closePaymentModal()"></div>
+
+            {{-- Panel --}}
+            <div class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+
+                {{-- Header --}}
+                <div class="bg-brand-primary px-6 py-5 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+                            <i class="fa-solid fa-shield-halved text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="text-white font-heading font-bold text-sm leading-tight">The Nice Park Rumpin</div>
+                            <div class="text-white/70 text-[11px] font-mono">{{ $order->booking_code }}</div>
+                        </div>
+                    </div>
+                    <button onclick="closePaymentModal()"
+                            class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors"
+                            aria-label="Tutup modal">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                {{-- Amount Badge --}}
+                <div class="bg-emerald-50 border-b border-emerald-100 px-6 py-3 flex items-center justify-between">
+                    <span class="text-xs text-emerald-800 font-semibold">Total Pembayaran</span>
+                    <span class="font-heading font-extrabold text-lg text-brand-primary">
+                        Rp {{ number_format($order->total_amount, 0, ',', '.') }}
+                    </span>
+                </div>
+
+                {{-- Tabs --}}
+                <div class="flex border-b border-brand-border shrink-0" role="tablist">
+                    <button id="tab-qris"
+                            role="tab" aria-selected="true" aria-controls="panel-qris"
+                            onclick="switchTab('qris')"
+                            class="flex-1 py-3 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 border-brand-primary text-brand-primary transition-colors">
+                        <i class="fa-solid fa-qrcode"></i>
+                        QRIS / GoPay / DANA
+                    </button>
+                    <button id="tab-va"
+                            role="tab" aria-selected="false" aria-controls="panel-va"
+                            onclick="switchTab('va')"
+                            class="flex-1 py-3 text-xs font-bold flex items-center justify-center gap-1.5 border-b-2 border-transparent text-brand-muted hover:text-brand-dark transition-colors">
+                        <i class="fa-solid fa-building-columns"></i>
+                        Virtual Account
+                    </button>
+                </div>
+
+                {{-- Scrollable content --}}
+                <div class="overflow-y-auto flex-1">
+
+                    {{-- ---- QRIS TAB ---- --}}
+                    <div id="panel-qris" role="tabpanel" aria-labelledby="tab-qris" class="p-6 space-y-5">
+
+                        <p class="text-xs text-brand-muted text-center leading-relaxed">
+                            Pindai QR Code ini menggunakan <strong>GoPay, OVO, Dana, ShopeePay, BCA Mobile, LinkAja</strong>, atau kamera HP Anda.
+                        </p>
+
+                        {{-- QR Code --}}
+                        <div class="flex flex-col items-center">
+                            <div class="p-3 rounded-2xl border-2 border-brand-border bg-white shadow-soft inline-block">
+                                {{-- Primary: QR server API (needs internet). Falls back to img-error -> SVG fallback --}}
+                                <img id="qr-img"
+                                     src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data={{ urlencode(route('orders.qris-pay', $order)) }}"
+                                     alt="QRIS Payment QR Code"
+                                     width="220" height="220"
+                                     class="rounded-xl"
+                                     onerror="this.onerror=null; this.src='https://chart.googleapis.com/chart?cht=qr&chs=220x220&chl={{ urlencode(route('orders.qris-pay', $order)) }}&choe=UTF-8'; this.onerror=function(){this.style.display='none';document.getElementById('qr-fallback').style.display='flex';}">
+                                <div id="qr-fallback"
+                                     class="hidden w-[220px] h-[220px] flex-col items-center justify-center gap-2 rounded-xl bg-gray-50 border border-dashed border-gray-300 text-center p-4">
+                                    <i class="fa-solid fa-qrcode text-3xl text-brand-muted"></i>
+                                    <p class="text-[11px] text-brand-muted">QR tidak dapat dimuat.<br>Gunakan tombol di bawah.</p>
+                                </div>
+                            </div>
+
+                            {{-- Live polling indicator --}}
+                            <div id="polling-indicator" class="mt-3 flex items-center gap-2 text-[11px] text-brand-muted">
+                                <span class="relative flex h-2 w-2">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                </span>
+                                Menunggu konfirmasi pembayaran...
+                            </div>
+                        </div>
+
+                        {{-- Action Buttons --}}
+                        <div class="space-y-2">
+                            {{-- Open mobile payment page in new tab --}}
+                            <a href="{{ route('orders.qris-pay', $order) }}"
+                               target="_blank"
+                               class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold text-brand-primary bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                Buka Simulasi Pembayaran di Tab Baru
+                            </a>
+
+                            @if(!config('midtrans.is_production') || ($snapData['is_mock'] ?? false))
+                            {{-- 1-click instant sandbox pay --}}
+                            <form action="{{ route('orders.qris-pay.submit', $order) }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="channel" value="qris_sandbox">
+                                <button type="submit"
+                                        class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors">
+                                    <i class="fa-solid fa-bolt text-amber-500"></i>
+                                    Simulasi Bayar 1-Klik (Sandbox)
+                                </button>
+                            </form>
+                            @endif
+                        </div>
+
+                        <p class="text-[10px] text-center text-brand-muted">
+                            Layar ini akan <strong>otomatis berpindah ke E-Ticket</strong> segera setelah pembayaran terdeteksi.
+                        </p>
+                    </div>
+
+                    {{-- ---- VIRTUAL ACCOUNT TAB ---- --}}
+                    <div id="panel-va" role="tabpanel" aria-labelledby="tab-va" class="p-6 space-y-4 hidden">
+
+                        <p class="text-xs text-brand-muted leading-relaxed">
+                            Transfer ke salah satu rekening Virtual Account di bawah ini. Pembayaran akan dikonfirmasi otomatis dalam hitungan detik.
+                        </p>
+
+                        {{-- VA Options --}}
+                        @php
+                            $vaOptions = [
+                                ['bank' => 'BCA',     'icon' => 'fa-solid fa-b',           'color' => 'blue',   'number' => '8801' . str_pad($order->id, 8, '0', STR_PAD_LEFT), 'channel' => 'bca_va'],
+                                ['bank' => 'Mandiri', 'icon' => 'fa-solid fa-m',            'color' => 'yellow', 'number' => '7001' . str_pad($order->id, 8, '0', STR_PAD_LEFT), 'channel' => 'mandiri_va'],
+                                ['bank' => 'BRI',     'icon' => 'fa-solid fa-building-columns', 'color' => 'sky','number' => '0088' . str_pad($order->id, 8, '0', STR_PAD_LEFT), 'channel' => 'bri_va'],
+                            ];
+                        @endphp
+
+                        @foreach($vaOptions as $va)
+                        <div class="rounded-2xl border border-brand-border p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-brand-dark">Virtual Account {{ $va['bank'] }}</span>
+                                </div>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">Transfer</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <code class="flex-1 text-sm font-mono font-bold text-brand-primary bg-emerald-50 rounded-lg px-3 py-2 tracking-widest select-all">
+                                    {{ $va['number'] }}
+                                </code>
+                                <button onclick="copyVA('{{ $va['number'] }}', this)"
+                                        class="shrink-0 w-9 h-9 rounded-lg bg-brand-primary/10 hover:bg-brand-primary/20 text-brand-primary flex items-center justify-center transition-colors"
+                                        title="Salin nomor VA">
+                                    <i class="fa-regular fa-copy text-sm"></i>
+                                </button>
+                            </div>
+                            @if(!config('midtrans.is_production') || ($snapData['is_mock'] ?? false))
+                            <form action="{{ route('orders.qris-pay.submit', $order) }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="channel" value="{{ $va['channel'] }}">
+                                <button type="submit"
+                                        class="w-full text-[11px] font-bold py-1.5 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-bolt text-amber-500 text-[10px]"></i>
+                                    Simulasi Bayar {{ $va['bank'] }} (Sandbox)
+                                </button>
+                            </form>
+                            @endif
+                        </div>
+                        @endforeach
+
+                        @if(!config('midtrans.is_production') || ($snapData['is_mock'] ?? false))
+                        <p class="text-[10px] text-center text-brand-muted pt-1">
+                            Pembayaran akan terdeteksi otomatis. Layar akan berpindah ke E-Ticket.
+                        </p>
+                        @endif
+                    </div>
+
+                </div>{{-- end scrollable --}}
+
+                {{-- Paid Overlay (shown by polling) --}}
+                <div id="paid-overlay"
+                     class="absolute inset-0 bg-white/95 hidden flex-col items-center justify-center gap-4 rounded-3xl z-10">
+                    <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-soft border-4 border-white">
+                        <i class="fa-solid fa-check text-2xl"></i>
+                    </div>
+                    <div class="text-center">
+                        <p class="font-heading font-bold text-lg text-brand-dark">Pembayaran Dikonfirmasi!</p>
+                        <p class="text-xs text-brand-muted mt-1">Mengalihkan ke E-Ticket...</p>
+                    </div>
+                    <div class="w-8 h-8 border-2 border-brand-primary border-t-transparent rounded-full animate-spin"></div>
+                </div>
+
+            </div>{{-- end panel --}}
+        </div>{{-- end modal --}}
+
+        <script>
+        // ============================================================
+        //  MODAL OPEN / CLOSE
+        // ============================================================
+        const modal   = document.getElementById('payment-modal');
+        const overlay = document.getElementById('paid-overlay');
+
+        function openPaymentModal() {
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            startPolling();
+        }
+
+        function closePaymentModal() {
+            modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            stopPolling();
+        }
+
+        // ============================================================
+        //  TAB SWITCHING
+        // ============================================================
+        function switchTab(tab) {
+            const isQris = tab === 'qris';
+
+            document.getElementById('panel-qris').classList.toggle('hidden', !isQris);
+            document.getElementById('panel-va').classList.toggle('hidden', isQris);
+
+            const tQris = document.getElementById('tab-qris');
+            const tVa   = document.getElementById('tab-va');
+
+            tQris.classList.toggle('border-brand-primary', isQris);
+            tQris.classList.toggle('text-brand-primary',   isQris);
+            tQris.classList.toggle('border-transparent',   !isQris);
+            tQris.classList.toggle('text-brand-muted',     !isQris);
+            tQris.setAttribute('aria-selected', isQris);
+
+            tVa.classList.toggle('border-brand-primary', !isQris);
+            tVa.classList.toggle('text-brand-primary',   !isQris);
+            tVa.classList.toggle('border-transparent',   isQris);
+            tVa.classList.toggle('text-brand-muted',     isQris);
+            tVa.setAttribute('aria-selected', !isQris);
+        }
+
+        // ============================================================
+        //  COPY VA NUMBER
+        // ============================================================
+        function copyVA(number, btn) {
+            navigator.clipboard.writeText(number).then(function() {
+                const icon = btn.querySelector('i');
+                icon.className = 'fa-solid fa-check text-sm text-emerald-600';
+                setTimeout(function() {
+                    icon.className = 'fa-regular fa-copy text-sm';
+                }, 2000);
+            });
+        }
+
+        // ============================================================
+        //  LIVE STATUS POLLING
+        // ============================================================
+        let pollingTimer = null;
+
+        function startPolling() {
+            if (pollingTimer) { return; }
+            pollingTimer = setInterval(checkPaymentStatus, 1500);
+        }
+
+        function stopPolling() {
+            if (pollingTimer) {
+                clearInterval(pollingTimer);
+                pollingTimer = null;
             }
+        }
+
+        function checkPaymentStatus() {
+            fetch('{{ route('orders.status', $order) }}', {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.is_paid) {
+                    stopPolling();
+                    // Show paid overlay inside modal
+                    overlay.classList.remove('hidden');
+                    overlay.classList.add('flex');
+                    // Redirect after a short celebration
+                    setTimeout(function() {
+                        window.location.href = data.redirect_url;
+                    }, 1800);
+                }
+            })
+            .catch(function() { /* ignore network errors, keep polling */ });
+        }
+
+        // ============================================================
+        //  PAY BUTTON WIRE-UP
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function () {
+            const payButton = document.getElementById('pay-button');
+            if (!payButton) { return; }
+
+            payButton.onclick = function () {
+                @if(!empty($snapData['is_mock']))
+                    // Sandbox / local env → show our interactive payment modal
+                    openPaymentModal();
+                @else
+                    // Production: try real Snap first, fall back to our modal
+                    if (typeof snap !== 'undefined') {
+                        snap.pay('{{ $snapData['snap_token'] }}', {
+                            onSuccess: function () {
+                                window.location.href = '{{ route('orders.payment-finish', $order) }}';
+                            },
+                            onPending: function () {
+                                window.location.href = '{{ route('orders.payment-finish', $order) }}';
+                            },
+                            onError: function () {
+                                openPaymentModal();
+                            },
+                            onClose: function () { /* user dismissed */ }
+                        });
+                    } else {
+                        // Snap SDK failed to load, fall back to our modal
+                        openPaymentModal();
+                    }
+                @endif
+            };
+        });
+
+        // ============================================================
+        //  EXPIRY COUNTDOWN (Alpine data fn used by x-data above)
+        // ============================================================
+        function expiryCountdown(expiresAt) {
+            return {
+                target: new Date(expiresAt).getTime(),
+                timeLeft: '',
+                init() {
+                    this.update();
+                    setInterval(() => this.update(), 1000);
+                },
+                update() {
+                    const now  = new Date().getTime();
+                    const diff = this.target - now;
+                    if (diff <= 0) {
+                        this.timeLeft = 'Kedaluwarsa';
+                        return;
+                    }
+                    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const s = Math.floor((diff % (1000 * 60)) / 1000);
+                    this.timeLeft = `${m}m ${s < 10 ? '0' : ''}${s}d`;
+                }
+            };
+        }
         </script>
+
+        @if(!empty($snapData['is_mock']))
+        {{-- No Snap SDK needed in mock mode --}}
+        @else
+        <script src="{{ $snapJs }}" data-client-key="{{ $clientKey }}"></script>
+        @endif
     @endif
 </x-app-layout>

@@ -38,7 +38,7 @@
         </div>
 
         @if(auth()->user()->isAdmin())
-        <!-- Pendapatan Bulan Ini -->
+        <!-- Pendapatan Bulan Ini (Admin) -->
         <div class="bg-white p-5 rounded-2xl border border-brand-border shadow-soft-sm">
             <div class="flex items-center justify-between">
                 <div>
@@ -53,27 +53,45 @@
                 <span>Order lunas di bulan {{ Carbon\Carbon::now()->translatedFormat('F Y') }}</span>
             </div>
         </div>
+        @else
+        <!-- Check-in Gerbang Hari Ini (Staff) -->
+        <div class="bg-white p-5 rounded-2xl border border-brand-border shadow-soft-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-brand-muted uppercase tracking-wider">Check-in Hari Ini</p>
+                    <p class="mt-2 text-2xl font-bold font-heading text-emerald-800">{{ number_format($todayCheckedInCount, 0, ',', '.') }}</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-check-to-slot"></i>
+                </div>
+            </div>
+            <div class="mt-3 flex items-center text-xs text-brand-muted">
+                <span>Tiket divalidasi masuk hari ini</span>
+            </div>
+        </div>
+        @endif
 
-        <!-- Pengajuan Sekolah Menunggu -->
+        <!-- Pengajuan Sekolah Menunggu (Admin & Staff) -->
         <div class="bg-white p-5 rounded-2xl border border-brand-border shadow-soft-sm">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-medium text-brand-muted uppercase tracking-wider">Pengajuan Menunggu</p>
-                    <p class="mt-2 text-2xl font-bold font-heading text-brand-primary">{{ number_format($pendingSchoolRequestsCount, 0, ',', '.') }}</p>
+                    <p class="mt-2 text-2xl font-bold font-heading text-amber-800">{{ number_format($pendingSchoolRequestsCount, 0, ',', '.') }}</p>
                 </div>
-                <div class="w-11 h-11 rounded-xl bg-brand-tertiary text-brand-primary flex items-center justify-center text-lg">
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-file-signature"></i>
                 </div>
             </div>
             <div class="mt-3 flex items-center text-xs text-brand-muted">
-                <span>Perlu ditinjau oleh Admin</span>
+                <a href="{{ route('admin.school-requests.index', ['status' => 'menunggu']) }}" class="text-brand-primary hover:underline font-semibold">
+                    Tinjau pengajuan sekolah &rarr;
+                </a>
             </div>
         </div>
-        @endif
     </div>
 
     <!-- Tables Grid -->
-    <div class="grid grid-cols-1 {{ auth()->user()->isAdmin() ? 'lg:grid-cols-2' : '' }} gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Pesanan Terbaru -->
         <div class="bg-white rounded-2xl border border-brand-border shadow-soft-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-brand-border flex items-center justify-between">
@@ -124,7 +142,6 @@
             </div>
         </div>
 
-        @if(auth()->user()->isAdmin())
         <!-- Pengajuan Sekolah Terbaru -->
         <div class="bg-white rounded-2xl border border-brand-border shadow-soft-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-brand-border flex items-center justify-between">
@@ -174,6 +191,5 @@
                 </table>
             </div>
         </div>
-        @endif
     </div>
 </x-admin-layout>

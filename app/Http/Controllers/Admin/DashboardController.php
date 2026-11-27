@@ -28,6 +28,7 @@ class DashboardController extends Controller
             ->sum('total_amount');
 
         $pendingSchoolRequestsCount = SchoolRequest::where('status', SchoolRequestStatus::Pending)->count();
+        $todayCheckedInCount = Order::whereNotNull('used_at')->whereDate('used_at', $today)->count();
 
         // Pesanan terbaru
         $recentOrders = Order::with(['user', 'items'])
@@ -46,6 +47,7 @@ class DashboardController extends Controller
             'pendingPaymentsCount',
             'monthlyRevenue',
             'pendingSchoolRequestsCount',
+            'todayCheckedInCount',
             'recentOrders',
             'recentSchoolRequests'
         ));

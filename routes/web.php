@@ -5,6 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QrisSimulationController;
 use App\Http\Controllers\SchoolPackageController;
 use App\Http\Controllers\SchoolRequestController;
 use App\Http\Controllers\TicketController;
@@ -24,6 +25,11 @@ Route::get('/school-packages/{schoolPackage}', [SchoolPackageController::class, 
 
 // Webhook Notifikasi Pembayaran Midtrans (Exempt from CSRF)
 Route::post('/midtrans/notification', [MidtransWebhookController::class, 'handle'])->name('midtrans.notification');
+
+// Status & Pembayaran QRIS Interaktif (Scan HP / Sandbox)
+Route::get('/orders/{order}/status', [QrisSimulationController::class, 'status'])->name('orders.status');
+Route::get('/orders/{order}/qris-pay', [QrisSimulationController::class, 'show'])->name('orders.qris-pay');
+Route::post('/orders/{order}/qris-pay', [QrisSimulationController::class, 'pay'])->name('orders.qris-pay.submit');
 
 /*
 |--------------------------------------------------------------------------
@@ -94,8 +100,10 @@ Route::middleware(['auth', 'role:admin,staff'])->prefix('admin')->name('admin.')
 
     // Operasional Pesanan & Validasi Tiket Gerbang
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::post('orders/quick-scan', [Admin\OrderController::class, 'quickScan'])->name('orders.quick-scan');
     Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::patch('orders/{order}/mark-used', [Admin\OrderController::class, 'markUsed'])->name('orders.mark-used');
+    Route::get('orders/{order}/export-manifest', [Admin\OrderController::class, 'exportManifest'])->name('orders.export-manifest');
 
     // Tinjauan Pengajuan Rombongan Sekolah (Admin & Staff)
     Route::get('school-requests', [Admin\SchoolRequestController::class, 'index'])->name('school-requests.index');
