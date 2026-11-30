@@ -25,10 +25,21 @@
         <div>
             @if($order->isPaid() && ! $order->isUsed())
                 <form action="{{ route('admin.orders.mark-used', $order) }}" method="POST"
-                      onsubmit="return confirm('Konfirmasi check-in: Tandai tiket ini sebagai DIGUNAKAN dan serahkan {{ $totalVisitors }} gelang tanda masuk?');">
+                      id="checkin-header-form-{{ $order->id }}">
                     @csrf
                     @method('PATCH')
-                    <button type="submit"
+                    <button type="button"
+                            onclick="Swal.fire({
+                                icon: 'question',
+                                title: 'Konfirmasi Check-in',
+                                html: 'Tandai tiket ini sebagai <strong>DIGUNAKAN</strong> dan serahkan <strong>{{ $totalVisitors }} gelang</strong> tanda masuk?',
+                                showCancelButton: true,
+                                confirmButtonColor: '#1E6B3B',
+                                cancelButtonColor: '#6b7280',
+                                confirmButtonText: '<i class=\'fa-solid fa-check-to-slot me-1\'></i> Ya, Check-in',
+                                cancelButtonText: 'Batal',
+                                reverseButtons: true,
+                            }).then((result) => { if (result.isConfirmed) document.getElementById('checkin-header-form-{{ $order->id }}').submit(); })"
                             class="px-6 py-2.5 bg-brand-primary hover:bg-brand-primary/90 text-white font-bold text-xs rounded-xl shadow-soft transition-all flex items-center gap-2">
                         <i class="fa-solid fa-check-to-slot"></i>
                         <span>Validasi Masuk (Check-in)</span>
@@ -42,21 +53,6 @@
             @endif
         </div>
     </div>
-
-    <!-- Flash Alerts -->
-    @if(session('success'))
-        <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-3">
-            <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-base shrink-0"></i>
-            <p class="font-semibold">{{ session('success') }}</p>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3">
-            <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5 text-base shrink-0"></i>
-            <p class="font-semibold">{{ session('error') }}</p>
-        </div>
-    @endif
 
     <!-- Big Gate Operational Status Banner -->
     @if(! $order->isPaid())
@@ -113,10 +109,21 @@
 
                 <div class="shrink-0">
                     <form action="{{ route('admin.orders.mark-used', $order) }}" method="POST"
-                          onsubmit="return confirm('Validasi check-in pengunjung sekarang?');">
+                          id="checkin-banner-form-{{ $order->id }}">
                         @csrf
                         @method('PATCH')
-                        <button type="submit"
+                        <button type="button"
+                                onclick="Swal.fire({
+                                    icon: 'question',
+                                    title: 'Konfirmasi Check-in',
+                                    text: 'Validasi check-in dan tandai tiket pengunjung sebagai digunakan sekarang?',
+                                    showCancelButton: true,
+                                    confirmButtonColor: '#1E6B3B',
+                                    cancelButtonColor: '#6b7280',
+                                    confirmButtonText: '<i class=\'fa-solid fa-id-badge me-1\'></i> Validasi Sekarang',
+                                    cancelButtonText: 'Batal',
+                                    reverseButtons: true,
+                                }).then((result) => { if (result.isConfirmed) document.getElementById('checkin-banner-form-{{ $order->id }}').submit(); })"
                                 class="w-full sm:w-auto px-8 py-3.5 bg-brand-primary hover:bg-brand-primary-dark text-white font-extrabold text-sm rounded-xl shadow-soft transition-all">
                             <i class="fa-solid fa-id-badge mr-2"></i>
                             Tandai Tiket Digunakan

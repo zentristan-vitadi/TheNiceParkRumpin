@@ -23,20 +23,6 @@
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="mb-6 p-4 rounded-2xl bg-brand-tertiary border border-brand-secondary/30 text-brand-primary text-sm flex items-center gap-3">
-                <i class="fa-solid fa-circle-check text-brand-secondary"></i>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-center gap-3">
-                <i class="fa-solid fa-circle-xmark text-rose-600"></i>
-                <span>{{ session('error') }}</span>
-            </div>
-        @endif
-
         @if($order->isExpired())
             <div class="mb-8 p-5 rounded-2xl bg-[#EEF1EF] border border-gray-300 text-brand-dark text-sm flex items-center gap-4">
                 <i class="fa-solid fa-clock-rotate-left text-brand-muted text-xl"></i>
@@ -161,6 +147,18 @@
                                 <i class="fa-solid fa-lock mr-2 text-xs"></i>
                                 Bayar Sekarang
                             </button>
+
+                            <!-- Manual status refresh for Midtrans sandbox/real payments -->
+                            <button type="button"
+                                    id="check-status-btn"
+                                    onclick="manualCheckStatus()"
+                                    class="w-full inline-flex items-center justify-center py-2.5 px-5 rounded-xl font-semibold text-xs text-brand-primary bg-brand-tertiary hover:bg-brand-tertiary/80 border border-brand-secondary/30 transition-all duration-200 active:scale-95 cursor-pointer">
+                                <i class="fa-solid fa-rotate mr-2"></i>
+                                Sudah Bayar? Cek Status
+                            </button>
+                            <p class="text-[10px] text-center text-brand-muted">
+                                Klik tombol di atas setelah menyelesaikan pembayaran di aplikasi/bank kamu.
+                            </p>
                         </div>
                     @elseif($order->isPaid())
                         <div class="pt-2">
@@ -487,6 +485,62 @@
         }
 
         // ============================================================
+        //  MANUAL STATUS CHECK (for real Midtrans sandbox payments)
+        // ============================================================
+        function manualCheckStatus() {
+            const btn = document.getElementById('check-status-btn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Mengecek Status...';
+            }
+
+            fetch('{{ route('orders.status', $order) }}', {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.is_paid) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Pembayaran Dikonfirmasi!',
+                        text: 'Pembayaran berhasil. Mengalihkan ke E-Ticket...',
+                        confirmButtonColor: '#1E6B3B',
+                        timer: 2000,
+                        timerProgressBar: true,
+                        showConfirmButton: false,
+                    }).then(function() {
+                        window.location.href = data.redirect_url;
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Pembayaran Belum Terkonfirmasi',
+                        text: 'Status pembayaran masih "' + data.status_label + '". Pastikan kamu sudah menyelesaikan pembayaran di aplikasi/bank, lalu coba lagi.',
+                        confirmButtonColor: '#1E6B3B',
+                        confirmButtonText: 'OK',
+                    }).then(function() {
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="fa-solid fa-rotate mr-2"></i>Sudah Bayar? Cek Status';
+                        }
+                    });
+                }
+            })
+            .catch(function() {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Koneksi Gagal',
+                    text: 'Tidak dapat terhubung ke server. Coba refresh halaman.',
+                    confirmButtonColor: '#1E6B3B',
+                });
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate mr-2"></i>Sudah Bayar? Cek Status';
+                }
+            });
+        }
+
+        // ============================================================
         //  PAY BUTTON WIRE-UP
         // ============================================================
         document.addEventListener('DOMContentLoaded', function () {
@@ -510,7 +564,28 @@
                             onError: function () {
                                 openPaymentModal();
                             },
-                            onClose: function () { /* user dismissed */ }
+                            onClose: function () {
+                                fetch('{{ route('orders.status', $order) }}', {
+                                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                                })
+                                .then(function(res) { return res.json(); })
+                                .then(function(data) {
+                                    if (data.is_paid) {
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Pembayaran Dikonfirmasi!',
+                                            text: 'Pembayaran berhasil. Mengalihkan ke E-Ticket...',
+                                            confirmButtonColor: '#1E6B3B',
+                                            timer: 1800,
+                                            timerProgressBar: true,
+                                            showConfirmButton: false,
+                                        }).then(function() {
+                                            window.location.href = data.redirect_url;
+                                        });
+                                    }
+                                })
+                                .catch(function() {});
+                            }
                         });
                     } else {
                         // Snap SDK failed to load, fall back to our modal
@@ -545,11 +620,5 @@
             };
         }
         </script>
-
-        @if(!empty($snapData['is_mock']))
-        {{-- No Snap SDK needed in mock mode --}}
-        @else
-        <script src="{{ $snapJs }}" data-client-key="{{ $clientKey }}"></script>
-        @endif
     @endif
 </x-app-layout>

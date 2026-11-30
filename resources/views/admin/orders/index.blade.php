@@ -64,25 +64,6 @@
         </div>
     </div>
 
-    <!-- Flash Alerts -->
-    @if(session('success'))
-        <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-3">
-            <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-base shrink-0"></i>
-            <div>
-                <p class="font-semibold">{{ session('success') }}</p>
-            </div>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3">
-            <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5 text-base shrink-0"></i>
-            <div>
-                <p class="font-semibold">{{ session('error') }}</p>
-            </div>
-        </div>
-    @endif
-
     <!-- Filters & Search Toolbar -->
     <div class="bg-white rounded-2xl border border-brand-border p-4 mb-6 shadow-soft-sm">
         <form action="{{ route('admin.orders.index') }}" method="GET" class="flex flex-col lg:flex-row gap-3 items-center justify-between">

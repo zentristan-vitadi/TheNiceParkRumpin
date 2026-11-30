@@ -79,11 +79,12 @@
 
                                     @if($item->id !== auth()->id())
                                         <form method="POST" action="{{ route('admin.users.destroy', $item) }}"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun staf ini?');"
+                                              id="delete-user-{{ $item->id }}"
                                               class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit"
+                                            <button type="button"
+                                                    onclick="confirmDelete('delete-user-{{ $item->id }}', '{{ addslashes($item->name) }}')"
                                                     class="p-2 text-brand-danger hover:bg-[#FBE9E7] rounded-lg transition-colors"
                                                     title="Hapus">
                                                 <i class="fa-solid fa-trash-can"></i>

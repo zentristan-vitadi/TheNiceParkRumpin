@@ -11,7 +11,7 @@
         <div>
             <label for="name" class="block text-sm font-medium text-brand-ink mb-1">Nama Lengkap</label>
             <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name"
-                   placeholder="Contoh: Budi Santoso"
+                   placeholder="Contoh: Taufik Azzam"
                    class="w-full rounded-xl border-brand-border text-brand-ink focus:border-brand-primary focus:ring-brand-primary text-sm px-3.5 py-2.5">
             <x-input-error :messages="$errors->get('name')" class="mt-1.5 text-xs text-brand-danger" />
         </div>

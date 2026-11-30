@@ -85,11 +85,12 @@
                                     </a>
 
                                     <form method="POST" action="{{ route('admin.school-packages.destroy', $pkg) }}"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus paket sekolah ini?');"
+                                          id="delete-package-{{ $pkg->id }}"
                                           class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit"
+                                        <button type="button"
+                                                onclick="confirmDelete('delete-package-{{ $pkg->id }}', '{{ addslashes($pkg->name) }}')"
                                                 class="p-2 text-brand-danger hover:bg-[#FBE9E7] rounded-lg transition-colors"
                                                 title="Hapus">
                                             <i class="fa-solid fa-trash-can"></i>

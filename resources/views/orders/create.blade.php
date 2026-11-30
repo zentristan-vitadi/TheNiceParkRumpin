@@ -23,7 +23,13 @@
                 let next = Math.max(0, current + delta);
                 let totalOther = this.totalTicketCount() - current;
                 if (totalOther + next > {{ $maxTicketsPerOrder }}) {
-                    alert('Maksimal pemesanan tiket umum adalah {{ $maxTicketsPerOrder }} tiket.');
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Batas Tiket!',
+                        text: 'Maksimal pemesanan tiket umum adalah {{ $maxTicketsPerOrder }} tiket.',
+                        confirmButtonColor: '#1E6B3B',
+                        confirmButtonText: 'OK',
+                    });
                     return;
                 }
                 this.tickets[id].qty = next;

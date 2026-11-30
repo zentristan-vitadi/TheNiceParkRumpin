@@ -15,16 +15,6 @@
                 </div>
             </div>
 
-            <!-- Flash Alerts -->
-            @if (session('success'))
-                <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-3">
-                    <svg class="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span>{{ session('success') }}</span>
-                </div>
-            @endif
-
             <!-- Status Banner -->
             @if ($schoolRequest->isPending())
                 <div class="mb-8 p-6 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 shadow-soft-sm">
@@ -45,10 +35,22 @@
                                     Ubah Pengajuan
                                 </a>
                                 <form action="{{ route('school-requests.destroy', $schoolRequest) }}" method="POST"
-                                      onsubmit="return confirm('Apakah Anda yakin ingin membatalkan dan menghapus pengajuan rombongan ini?');">
+                                      id="cancel-school-request-{{ $schoolRequest->id }}">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit"
+                                    <button type="button"
+                                            onclick="Swal.fire({
+                                                icon: 'warning',
+                                                title: 'Batalkan Pengajuan?',
+                                                html: 'Pengajuan rombongan sekolah ini akan dibatalkan dan <strong>dihapus permanen</strong>.',
+                                                showCancelButton: true,
+                                                confirmButtonColor: '#dc2626',
+                                                cancelButtonColor: '#6b7280',
+                                                confirmButtonText: 'Ya, Batalkan',
+                                                cancelButtonText: 'Kembali',
+                                                reverseButtons: true,
+                                                focusCancel: true,
+                                            }).then((result) => { if (result.isConfirmed) document.getElementById('cancel-school-request-{{ $schoolRequest->id }}').submit(); })"
                                             class="px-4 py-2 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl transition-colors">
                                         Batalkan Pengajuan
                                     </button>

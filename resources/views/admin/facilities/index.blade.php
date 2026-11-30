@@ -72,11 +72,12 @@
                                     </a>
 
                                     <form method="POST" action="{{ route('admin.facilities.destroy', $item) }}"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus fasilitas ini?');"
+                                          id="delete-facility-{{ $item->id }}"
                                           class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit"
+                                        <button type="button"
+                                                onclick="confirmDelete('delete-facility-{{ $item->id }}', '{{ addslashes($item->name) }}')"
                                                 class="p-2 text-brand-danger hover:bg-[#FBE9E7] rounded-lg transition-colors"
                                                 title="Hapus">
                                             <i class="fa-solid fa-trash-can"></i>

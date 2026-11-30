@@ -186,21 +186,6 @@
 
             <!-- Page Body -->
             <main class="flex-1 p-4 sm:p-6 lg:p-8">
-                <!-- Flash Alerts -->
-                @if (session('success'))
-                    <div class="mb-6 p-4 rounded-xl bg-brand-tertiary border border-brand-secondary/40 text-brand-primary text-sm flex items-start gap-3">
-                        <i class="fa-solid fa-circle-check mt-0.5 text-brand-secondary"></i>
-                        <div>{{ session('success') }}</div>
-                    </div>
-                @endif
-
-                @if (session('error'))
-                    <div class="mb-6 p-4 rounded-xl bg-[#FBE9E7] border border-brand-danger/30 text-brand-danger text-sm flex items-start gap-3">
-                        <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
-                        <div>{{ session('error') }}</div>
-                    </div>
-                @endif
-
                 {{ $slot ?? '' }}
                 @yield('content')
             </main>
@@ -208,26 +193,64 @@
     </div>
 
     <!-- SweetAlert Flash Handler -->
-    @if (session('swal_success'))
+    @if (session('success') || session('swal_success'))
         <script>
             Swal.fire({
                 icon: 'success',
-                title: 'Berhasil',
-                text: '{{ session('swal_success') }}',
+                title: 'Berhasil!',
+                text: '{{ session('success') ?? session('swal_success') }}',
                 confirmButtonColor: '#1E6B3B',
+                confirmButtonText: 'OK',
+                timer: 4000,
+                timerProgressBar: true,
+                showClass: { popup: 'swal2-show' },
             });
         </script>
     @endif
-    @if (session('swal_error'))
+    @if (session('error') || session('swal_error'))
         <script>
             Swal.fire({
                 icon: 'error',
-                title: 'Gagal',
-                text: '{{ session('swal_error') }}',
+                title: 'Gagal!',
+                text: '{{ session('error') ?? session('swal_error') }}',
                 confirmButtonColor: '#1E6B3B',
+                confirmButtonText: 'Tutup',
             });
         </script>
     @endif
+    @if (session('warning'))
+        <script>
+            Swal.fire({
+                icon: 'warning',
+                title: 'Perhatian!',
+                text: '{{ session('warning') }}',
+                confirmButtonColor: '#1E6B3B',
+                confirmButtonText: 'OK',
+            });
+        </script>
+    @endif
+
+    <!-- SweetAlert Delete Confirmation Helper -->
+    <script>
+        function confirmDelete(formId, itemName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Hapus Data?',
+                html: 'Data <strong>' + itemName + '</strong> akan dihapus secara permanen dan tidak bisa dikembalikan.',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: '<i class="fa-solid fa-trash-can me-1"></i> Ya, Hapus',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+                focusCancel: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById(formId).submit();
+                }
+            });
+        }
+    </script>
 </body>
 
 </html>

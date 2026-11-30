@@ -156,6 +156,77 @@ class MidtransService
     }
 
     /**
+     * Query Midtrans transaction status API and sync order status.
+     * Essential for local dev where webhooks can't reach localhost,
+     * and also as a manual refresh mechanism.
+     *
+     * @return array{is_paid: bool, transaction_status: string|null, payment_type: string|null}
+     */
+    public function checkAndSyncStatus(Order $order): array
+    {
+        $order->load('latestPayment');
+        $payment = $order->latestPayment;
+
+        if (! $payment || ! $payment->midtrans_order_id) {
+            return ['is_paid' => false, 'transaction_status' => null, 'payment_type' => null];
+        }
+
+        // Already paid — no need to call API
+        if ($order->isPaid()) {
+            return ['is_paid' => true, 'transaction_status' => 'settlement', 'payment_type' => $payment->payment_type];
+        }
+
+        $serverKey = config('midtrans.server_key', '');
+        $isProd = config('midtrans.is_production', false);
+        $baseUrl = $isProd
+            ? 'https://api.midtrans.com/v2'
+            : 'https://api.sandbox.midtrans.com/v2';
+
+        $midtransOrderId = $payment->midtrans_order_id;
+
+        // Skip real API call for fully-mocked/simulated tokens
+        if (str_starts_with($payment->snap_token ?? '', 'SANDBOX-SNAP-') ||
+            str_starts_with($payment->snap_token ?? '', 'SIMULATED-')) {
+            return ['is_paid' => false, 'transaction_status' => 'pending', 'payment_type' => null];
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'Accept' => 'application/json',
+                'Authorization' => 'Basic '.base64_encode($serverKey.':'),
+            ])->timeout(8)->get("{$baseUrl}/{$midtransOrderId}/status");
+
+            if (! $response->successful()) {
+                Log::warning("Midtrans status check failed for {$midtransOrderId}: ".$response->body());
+
+                return ['is_paid' => false, 'transaction_status' => null, 'payment_type' => null];
+            }
+
+            $data = $response->json();
+            $transactionStatus = $data['transaction_status'] ?? null;
+            $paymentType = $data['payment_type'] ?? null;
+
+            if (! empty($transactionStatus)) {
+                // Reuse the handleNotification logic to sync order/payment state.
+                // Skip signature verification because this response came directly
+                // from Midtrans API authenticated with our server key.
+                $this->handleNotification($data, true);
+                $order->refresh();
+            }
+
+            return [
+                'is_paid' => $order->isPaid(),
+                'transaction_status' => $transactionStatus,
+                'payment_type' => $paymentType,
+            ];
+        } catch (Exception $e) {
+            Log::error("Midtrans status check exception for {$midtransOrderId}: ".$e->getMessage());
+
+            return ['is_paid' => false, 'transaction_status' => null, 'payment_type' => null];
+        }
+    }
+
+    /**
      * Verify Midtrans SHA512 signature key.
      */
     public function verifySignature(string $orderId, string $statusCode, string $grossAmount, string $signatureKey): bool
@@ -172,7 +243,7 @@ class MidtransService
      * @param  array<string, mixed>  $payload
      * @return array{success: bool, status: string, message: string}
      */
-    public function handleNotification(array $payload): array
+    public function handleNotification(array $payload, bool $skipSignatureVerification = false): array
     {
         $midtransOrderId = (string) ($payload['order_id'] ?? '');
         $statusCode = (string) ($payload['status_code'] ?? '');
@@ -202,8 +273,8 @@ class MidtransService
             ];
         }
 
-        // Verify signature if signature key provided (skip only if sandbox mock test)
-        if (! empty($signatureKey) && ! $this->verifySignature($midtransOrderId, $statusCode, $grossAmount, $signatureKey)) {
+        // Verify signature if signature key provided (skip when synced directly from Midtrans API)
+        if (! $skipSignatureVerification && ! empty($signatureKey) && ! $this->verifySignature($midtransOrderId, $statusCode, $grossAmount, $signatureKey)) {
             Log::warning("Midtrans Invalid Signature for order {$midtransOrderId}");
 
             return [

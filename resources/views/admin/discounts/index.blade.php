@@ -84,11 +84,12 @@
                                     </a>
 
                                     <form method="POST" action="{{ route('admin.discounts.destroy', $d) }}"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus promo diskon ini?');"
+                                          id="delete-discount-{{ $d->id }}"
                                           class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit"
+                                        <button type="button"
+                                                onclick="confirmDelete('delete-discount-{{ $d->id }}', '{{ addslashes($d->name) }}')"
                                                 class="p-2 text-brand-danger hover:bg-[#FBE9E7] rounded-lg transition-colors"
                                                 title="Hapus">
                                             <i class="fa-solid fa-trash-can"></i>

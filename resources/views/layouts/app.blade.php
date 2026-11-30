@@ -224,6 +224,43 @@
         </div>
     </footer>
 
+    <!-- SweetAlert Flash Handler -->
+    @if (session('success') || session('swal_success'))
+        <script>
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: '{{ session('success') ?? session('swal_success') }}',
+                confirmButtonColor: '#1E6B3B',
+                confirmButtonText: 'OK',
+                timer: 4000,
+                timerProgressBar: true,
+            });
+        </script>
+    @endif
+    @if (session('error') || session('swal_error'))
+        <script>
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal!',
+                text: '{{ session('error') ?? session('swal_error') }}',
+                confirmButtonColor: '#1E6B3B',
+                confirmButtonText: 'Tutup',
+            });
+        </script>
+    @endif
+    @if (session('warning'))
+        <script>
+            Swal.fire({
+                icon: 'warning',
+                title: 'Perhatian!',
+                text: '{{ session('warning') }}',
+                confirmButtonColor: '#1E6B3B',
+                confirmButtonText: 'OK',
+            });
+        </script>
+    @endif
+
 </body>
 
 </html>

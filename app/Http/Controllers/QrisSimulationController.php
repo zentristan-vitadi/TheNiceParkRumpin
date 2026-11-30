@@ -15,9 +15,24 @@ class QrisSimulationController extends Controller
 {
     /**
      * Check current order payment status (used by checkout polling).
+     * Also syncs with Midtrans API for real sandbox payments.
      */
-    public function status(Order $order): JsonResponse
+    public function status(Order $order, MidtransService $midtransService): JsonResponse
     {
+        // For real Midtrans sandbox tokens, query the API and sync status
+        $order->load('latestPayment');
+        $payment = $order->latestPayment;
+
+        if ($payment &&
+            $payment->midtrans_order_id &&
+            ! str_starts_with($payment->snap_token ?? '', 'SANDBOX-SNAP-') &&
+            ! str_starts_with($payment->snap_token ?? '', 'SIMULATED-') &&
+            ! $order->isPaid()
+        ) {
+            $midtransService->checkAndSyncStatus($order);
+            $order->refresh();
+        }
+
         return response()->json([
             'is_paid' => $order->isPaid(),
             'status' => $order->status->value,

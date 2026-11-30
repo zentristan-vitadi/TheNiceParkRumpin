@@ -63,11 +63,12 @@
                                     </a>
 
                                     <form method="POST" action="{{ route('admin.tickets.destroy', $item) }}"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus tiket ini?');"
+                                          id="delete-ticket-{{ $item->id }}"
                                           class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit"
+                                        <button type="button"
+                                                onclick="confirmDelete('delete-ticket-{{ $item->id }}', '{{ addslashes($item->name) }}')"
                                                 class="p-2 text-brand-danger hover:bg-[#FBE9E7] rounded-lg transition-colors"
                                                 title="Hapus">
                                             <i class="fa-solid fa-trash-can"></i>

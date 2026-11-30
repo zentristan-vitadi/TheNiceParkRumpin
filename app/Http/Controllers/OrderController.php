@@ -98,6 +98,14 @@ class OrderController extends Controller
             $order->update(['status' => OrderStatus::Expired]);
         }
 
+        if ($order->isPendingPayment()) {
+            $midtransService->checkAndSyncStatus($order);
+            if ($order->isPaid()) {
+                return redirect()->route('orders.ticket', $order)
+                    ->with('success', 'Pembayaran berhasil dikonfirmasi! E-Ticket Anda siap digunakan di gerbang masuk.');
+            }
+        }
+
         $order->load(['items.ticket', 'discount', 'latestPayment']);
 
         $snapData = null;
@@ -111,10 +119,14 @@ class OrderController extends Controller
         return view('orders.checkout', compact('order', 'snapData', 'snapJs', 'clientKey'));
     }
 
-    public function paymentFinish(Order $order): RedirectResponse
+    public function paymentFinish(Order $order, MidtransService $midtransService): RedirectResponse
     {
         if ($order->user_id !== auth()->id() && ! auth()->user()->canAccessAdmin()) {
             abort(403, 'Anda tidak memiliki hak akses.');
+        }
+
+        if (! $order->isPaid()) {
+            $midtransService->checkAndSyncStatus($order);
         }
 
         if ($order->isPaid()) {
@@ -122,8 +134,8 @@ class OrderController extends Controller
                 ->with('success', 'Pembayaran berhasil dikonfirmasi! E-Ticket Anda siap digunakan di gerbang masuk.');
         }
 
-        return redirect()->route('orders.show', $order)
-            ->with('info', 'Status pembayaran sedang diproses oleh perbankan / Midtrans. Halaman ini akan diperbarui otomatis.');
+        return redirect()->route('orders.checkout', $order)
+            ->with('warning', 'Status pembayaran masih diproses oleh Midtrans. Klik "Sudah Bayar? Cek Status" jika Anda sudah menyelesaikan pembayaran.');
     }
 
     public function simulatePayment(Order $order, Request $request, MidtransService $midtransService): RedirectResponse
@@ -194,10 +206,14 @@ class OrderController extends Controller
         return view('orders.index', compact('orders'));
     }
 
-    public function show(Order $order): View
+    public function show(Order $order, MidtransService $midtransService): View
     {
         if ($order->user_id !== auth()->id() && ! auth()->user()->canAccessAdmin()) {
             abort(403, 'Anda tidak memiliki hak akses untuk membuka pesanan ini.');
+        }
+
+        if ($order->isPendingPayment()) {
+            $midtransService->checkAndSyncStatus($order);
         }
 
         $order->load(['items.ticket', 'discount', 'payments', 'schoolRequest']);
