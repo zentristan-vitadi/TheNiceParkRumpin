@@ -134,7 +134,11 @@
             <div class="col-span-4 flex flex-col items-center text-center p-4 bg-gray-50 rounded-2xl border border-gray-200">
                 <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Pindai Masuk Gerbang</span>
                 <div class="p-2 bg-white rounded-xl border border-gray-300 shadow-sm mb-3">
-                    {!! $qrCodeSvg !!}
+                    <img src="{{ $order->qr_data_uri }}"
+                         alt="QR code tiket {{ $order->booking_code }}"
+                         width="180"
+                         height="180"
+                         class="mx-auto">
                 </div>
                 <div class="w-full">
                     {!! $barcodeSvg !!}

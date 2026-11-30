@@ -16,12 +16,17 @@
                 </a>
 
                 <div class="flex items-center gap-3">
+                    <a href="{{ route('orders.ticket.pdf', $order) }}"
+                       class="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-accent hover:bg-brand-accent-dark text-brand-ink font-bold text-xs rounded-xl shadow-soft transition-all">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>Unduh PDF</span>
+                    </a>
                     <a href="{{ route('orders.ticket.print', $order) }}" target="_blank"
                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-primary hover:bg-brand-primary/90 text-white font-bold text-xs rounded-xl shadow-soft transition-all">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                         </svg>
-                        <span>Cetak / Unduh PDF</span>
+                        <span>Cetak</span>
                     </a>
                 </div>
             </div>
@@ -143,9 +148,13 @@
                             <p class="text-[11px] text-brand-muted">Arahkan QR Code ini ke scanner turnstile atau tunjukkan ke petugas gerbang.</p>
                         </div>
 
-                        <!-- High Resolution QR Matrix SVG -->
+                        <!-- High Resolution Scannable QR Code -->
                         <div class="p-3 bg-white rounded-2xl border border-brand-border shadow-soft-sm">
-                            {!! $qrCodeSvg !!}
+                            <img src="{{ $order->qr_data_uri }}"
+                                 alt="QR code tiket {{ $order->booking_code }}"
+                                 width="200"
+                                 height="200"
+                                 class="mx-auto">
                         </div>
 
                         <!-- Barcode Code128 representation -->

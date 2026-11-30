@@ -21,6 +21,7 @@
 
     <!-- Scripts & Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
 
 <body class="h-full font-sans antialiased text-brand-ink" x-data="{ sidebarOpen: false }">
@@ -81,11 +82,25 @@
                             <span>Diskon & Promo</span>
                         </a>
 
-                        <!-- Pesanan -->
+                        <!-- Daftar Pesanan -->
                         <a href="{{ route('admin.orders.index') }}"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.orders.*') ? 'bg-white text-brand-primary shadow-sm font-semibold' : 'text-white/90 hover:bg-brand-primary-dark/40 hover:text-white' }}">
                             <i class="fa-solid fa-receipt w-5 text-center {{ request()->routeIs('admin.orders.*') ? 'text-brand-primary' : 'text-brand-tertiary' }}"></i>
                             <span>Daftar Pesanan</span>
+                        </a>
+
+                        <!-- Pemindai QR Gerbang -->
+                        <a href="{{ route('admin.gate.index') }}"
+                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.gate.index') ? 'bg-white text-brand-primary shadow-sm font-semibold' : 'text-white/90 hover:bg-brand-primary-dark/40 hover:text-white' }}">
+                            <i class="fa-solid fa-qrcode w-5 text-center {{ request()->routeIs('admin.gate.index') ? 'text-brand-primary' : 'text-brand-tertiary' }}"></i>
+                            <span>Pemindai QR Gerbang</span>
+                        </a>
+
+                        <!-- Daftar Masuk Gerbang -->
+                        <a href="{{ route('admin.gate.entries') }}"
+                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.gate.entries') ? 'bg-white text-brand-primary shadow-sm font-semibold' : 'text-white/90 hover:bg-brand-primary-dark/40 hover:text-white' }}">
+                            <i class="fa-solid fa-clipboard-check w-5 text-center {{ request()->routeIs('admin.gate.entries') ? 'text-brand-primary' : 'text-brand-tertiary' }}"></i>
+                            <span>Daftar Masuk</span>
                         </a>
 
                         <!-- Pengajuan Sekolah (Admin & Staff) -->
@@ -251,6 +266,7 @@
             });
         }
     </script>
+    @stack('scripts')
 </body>
 
 </html>

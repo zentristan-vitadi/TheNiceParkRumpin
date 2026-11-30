@@ -205,7 +205,8 @@ test('customer can view their e-ticket when paid and see qr and barcode', functi
     $response->assertSee($order->booking_code);
     $response->assertSee('E-Ticket Resmi Masuk');
     $response->assertSee('Pindai di Gerbang Masuk');
-    $response->assertSee('Cetak / Unduh PDF');
+    $response->assertSee('Unduh PDF');
+    $response->assertSee('Cetak');
 });
 
 test('other customer cannot view someone else e-ticket', function () {

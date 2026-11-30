@@ -1,4 +1,13 @@
-# The Nice Park Rumpin - Web App Ticketing & Gate Management System
+<p align="center">
+  <img src="public/assets/logo-niceparkrumpin.png" alt="Logo The Nice Park Rumpin" width="160">
+</p>
+
+<h1 align="center">The Nice Park Rumpin - Web App Ticketing & Gate Management System</h1>
+
+<p align="center">
+  Sistem e-ticketing dan manajemen operasional gerbang resmi untuk <strong>The Nice Park Rumpin</strong><br>
+  (Playground & Mini Zoo Edukatif Keluarga di Rumpin, Kabupaten Bogor, Jawa Barat).
+</p>
 
 Sistem e-ticketing dan manajemen operasional gerbang resmi untuk **The Nice Park Rumpin** (Playground & Mini Zoo Edukatif Keluarga di Rumpin, Kabupaten Bogor, Jawa Barat).
 

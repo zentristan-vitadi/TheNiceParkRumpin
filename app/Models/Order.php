@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Services\QrCodeGenerator;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,7 @@ class Order extends Model
         'expires_at',
         'paid_at',
         'used_at',
+        'used_by',
     ];
 
     /**
@@ -135,5 +137,33 @@ class Order extends Model
     public function totalVisitors(): int
     {
         return (int) $this->items()->sum('quantity');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function usedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'used_by');
+    }
+
+    /**
+     * @return HasMany<GateScan, $this>
+     */
+    public function gateScans(): HasMany
+    {
+        return $this->hasMany(GateScan::class);
+    }
+
+    public function getVisitorCountAttribute(): int
+    {
+        return $this->type === 'school'
+            ? (int) ($this->schoolRequest?->participant_count ?? 0)
+            : (int) $this->items->sum('quantity');
+    }
+
+    public function getQrDataUriAttribute(): string
+    {
+        return app(QrCodeGenerator::class)->dataUri($this->booking_code);
     }
 }

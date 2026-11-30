@@ -11,9 +11,11 @@ use App\Models\Ticket;
 use App\Services\BarcodeService;
 use App\Services\MidtransService;
 use App\Services\OrderCalculationService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -173,9 +175,8 @@ class OrderController extends Controller
         $order->load(['items.ticket', 'discount', 'user', 'schoolRequest.package']);
 
         $barcodeSvg = $barcodeService->generateCode128Svg($order->booking_code, 55, 2);
-        $qrCodeSvg = $barcodeService->generateQrPlaceholderSvg($order->booking_code, 150);
 
-        return view('orders.ticket', compact('order', 'barcodeSvg', 'qrCodeSvg'));
+        return view('orders.ticket', compact('order', 'barcodeSvg'));
     }
 
     public function ticketPrint(Order $order, BarcodeService $barcodeService): View|RedirectResponse
@@ -191,9 +192,25 @@ class OrderController extends Controller
         $order->load(['items.ticket', 'discount', 'user', 'schoolRequest.package']);
 
         $barcodeSvg = $barcodeService->generateCode128Svg($order->booking_code, 65, 2);
-        $qrCodeSvg = $barcodeService->generateQrPlaceholderSvg($order->booking_code, 180);
 
-        return view('orders.ticket-print', compact('order', 'barcodeSvg', 'qrCodeSvg'));
+        return view('orders.ticket-print', compact('order', 'barcodeSvg'));
+    }
+
+    public function ticketPdf(Order $order): Response|RedirectResponse
+    {
+        if ($order->user_id !== auth()->id() && ! auth()->user()->canAccessAdmin()) {
+            abort(403, 'Anda tidak memiliki hak akses.');
+        }
+
+        if (! $order->isPaid()) {
+            return redirect()->route('orders.show', $order)
+                ->with('error', 'E-Ticket hanya dapat diunduh setelah pesanan berhasil dibayar.');
+        }
+
+        $order->load(['items.ticket', 'discount', 'user', 'schoolRequest.package']);
+
+        return Pdf::loadView('orders.ticket-pdf', compact('order'))
+            ->download("e-ticket-{$order->booking_code}.pdf");
     }
 
     public function index(): View

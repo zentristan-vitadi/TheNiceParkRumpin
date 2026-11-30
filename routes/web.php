@@ -57,6 +57,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/orders/{order}/simulate-payment', [OrderController::class, 'simulatePayment'])->name('orders.simulate-payment');
     Route::get('/orders/{order}/ticket', [OrderController::class, 'ticket'])->name('orders.ticket');
     Route::get('/orders/{order}/ticket/print', [OrderController::class, 'ticketPrint'])->name('orders.ticket.print');
+    Route::get('/orders/{order}/ticket/pdf', [OrderController::class, 'ticketPdf'])->name('orders.ticket.pdf');
 
     // Pengajuan Rombongan Sekolah Pelanggan
     Route::get('/school-requests', [SchoolRequestController::class, 'index'])->name('school-requests.index');
@@ -97,6 +98,21 @@ Route::middleware(['auth', 'role:admin,staff'])->prefix('admin')->name('admin.')
     // Operasional Tiket & Diskon (Admin + Staff)
     Route::resource('tickets', Admin\TicketController::class);
     Route::resource('discounts', Admin\DiscountController::class);
+
+    // Pemindai QR Gerbang Masuk (Admin + Staff)
+    Route::prefix('gate')->name('gate.')->group(function () {
+        Route::get('/', [Admin\GateController::class, 'index'])->name('index');
+        Route::get('/entries', [Admin\GateController::class, 'entries'])->name('entries');
+
+        Route::middleware('throttle:60,1')->group(function () {
+            Route::post('/check', [Admin\GateController::class, 'check'])->name('check');
+            Route::post('/confirm', [Admin\GateController::class, 'confirm'])->name('confirm');
+        });
+
+        Route::post('/entries/{order}/cancel', [Admin\GateController::class, 'cancel'])
+            ->middleware('role:admin')
+            ->name('entries.cancel');
+    });
 
     // Operasional Pesanan & Validasi Tiket Gerbang
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
